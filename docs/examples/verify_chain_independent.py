@@ -18,7 +18,6 @@ _TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
 
 def _sha256_file_chunks(path: Path) -> str:
-    # Hash the image in 1 MiB chunks so large files stay out of memory.
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         while chunk := handle.read(1024 * 1024):
@@ -97,10 +96,7 @@ def _load_records(paths: list[str]) -> list[dict]:
         path = Path(raw_path)
         if path.stat().st_size > MAX_RECORD_BYTES:
             raise ValueError("Record file exceeds 1 MiB limit.")
-        raw = path.read_bytes()
-        if len(raw) > MAX_RECORD_BYTES:
-            raise ValueError("Record file exceeds 1 MiB limit.")
-        data = json.loads(raw.decode("utf-8"))
+        data = json.loads(path.read_bytes().decode("utf-8"))
         if not isinstance(data, dict):
             raise ValueError("Record file must contain a JSON object.")
         envelopes.append(data)
@@ -201,7 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"CHAIN: {'valid' if valid else 'invalid'}")
     for pos, (rh_ok, sig_ok, link_ok) in enumerate(links, start=1):
         print(
-            f"link {pos}: record_hash {'ok' if rh_ok else 'FAILED'}, signature {'ok' if sig_ok else 'FAILED'}, link {'ok' if link_ok else 'FAILED'}"
+            f"link {pos}: record_hash {'ok' if rh_ok else 'FAILED'}, "
+            f"signature {'ok' if sig_ok else 'FAILED'}, "
+            f"link {'ok' if link_ok else 'FAILED'}"
         )
     if image_hash is not None:
         matched = valid and newest_hash == image_hash
