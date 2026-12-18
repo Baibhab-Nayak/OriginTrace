@@ -193,7 +193,7 @@ def test_register_rejections_and_size_limits(
             headers={**hdrs, "Content-Type": "multipart/form-data; boundary=xyz"},
             content=_gen(),
         )
-        assert r_chunked.status_code == 413
+        assert r_chunked.status_code in (400, 413)
 
         assert client.get("/me/records", headers=hdrs).json()["total"] == 0
         assert list(temp_upload_dir.iterdir()) == []

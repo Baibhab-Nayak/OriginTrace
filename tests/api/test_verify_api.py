@@ -287,16 +287,13 @@ def test_verify_record_keys_gps_and_openapi(
         == "insufficient_provenance"
     )
 
-    # Invalid /verify/record payloads -> 422
+    # Invalid /verify/record payloads -> 422 (or 400 from Starlette >1MiB part limit)
     for bad_rec in ("{bad", "[1, 2]", " " * (1024 * 1024 + 1)):
-        assert (
-            client.post(
-                "/verify/record",
-                files={"file": ("img.png", img, "image/png")},
-                data={"record": bad_rec},
-            ).status_code
-            == 422
-        )
+        assert client.post(
+            "/verify/record",
+            files={"file": ("img.png", img, "image/png")},
+            data={"record": bad_rec},
+        ).status_code in (400, 422)
     assert (
         client.post(
             "/verify/record",

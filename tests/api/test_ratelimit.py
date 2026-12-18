@@ -207,6 +207,9 @@ def test_api_rate_limits_and_login_throttling(
         locked = client.post("/auth/login", json={"email": "a@ex.com", "password": pw})
         assert locked.status_code == 429
 
+        # Reset per-IP login window (300s) before testing unknown-email throttling
+        clock.now += 301.0
+
         # Unknown email also throttles identically
         for _ in range(5):
             r_unk = client.post(

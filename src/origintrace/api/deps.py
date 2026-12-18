@@ -14,6 +14,7 @@ from origintrace.api.ratelimit import client_ip
 from origintrace.api.settings import Settings
 from origintrace.core.signing import SigningError
 from origintrace.db import auth_repository
+from origintrace.db.session import session_scope
 from origintrace.keymanager import (
     KeyFilePermissionError,
     KeyIntegrityError,
@@ -81,14 +82,15 @@ def get_current_user(
     }
 
 
-def get_signer(request: Request, session: Session = Depends(get_session)) -> Signer:
+def get_signer(request: Request) -> Signer:
     """Lazily load and cache the server's Ed25519 Signer on app.state."""
     with _SIGNER_LOCK:
         cached: Signer | None = getattr(request.app.state, "signer", None)
         if cached is not None:
             return cached
         try:
-            signer = keymanager.load_signer(session)
+            with session_scope(request.app.state.session_factory) as signer_session:
+                signer = keymanager.load_signer(signer_session)
         except (
             FileNotFoundError,
             KeyRetiredError,

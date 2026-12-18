@@ -3,7 +3,7 @@
 import json
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from origintrace.core.records import RELATIONSHIPS
@@ -105,10 +105,7 @@ def list_record_summaries(
     prefix, rel = _validate_record_filters(file_sha256_prefix, relationship)
     stmt = (
         _apply_record_filters(select(ProvenanceRecord), user_id, prefix, rel)
-        .order_by(
-            ProvenanceRecord.created_at.desc(),
-            ProvenanceRecord.record_id.desc(),
-        )
+        .order_by(ProvenanceRecord.created_at.desc(), text("rowid DESC"))
         .limit(limit)
         .offset(offset)
     )
