@@ -1,0 +1,43 @@
+.box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: var(--text-base);
+}
+
+.info {
+  background-color: var(--surface-sunken);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.success {
+  background-color: var(--match-bg);
+  border-color: var(--match-border);
+  color: var(--match-fg);
+}
+
+.warning {
+  background-color: var(--caution-bg);
+  border-color: var(--caution-border);
+  color: var(--caution-fg);
+}
+
+.error {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-fg);
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}

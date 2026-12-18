@@ -1,0 +1,27 @@
+.container {
+  max-width: 28rem;
+  margin: var(--space-8) auto;
+  padding: var(--space-6);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.errorRegion:focus {
+  outline: none;
+}
+
+.footerLink {
+  margin-top: var(--space-5);
+  margin-bottom: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

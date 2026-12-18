@@ -1,0 +1,90 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 65ch;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.lead {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.section h2,
+.limitations h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.steps,
+.list {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.outcomeCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.outcomeHeader {
+  display: flex;
+  align-items: center;
+}
+
+.outcomeSummary,
+.copy {
+  margin: 0;
+}
+
+.commandList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.commandRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.limitations {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
