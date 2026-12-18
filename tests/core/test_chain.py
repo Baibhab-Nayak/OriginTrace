@@ -188,10 +188,7 @@ def test_signature_key_resolver_and_timestamps(tmp_path: Path) -> None:
     assert chain.verify_chain([v1, v2], lambda _kid: None).chain_valid is False
 
     wrong_key = generate_private_key().public_key()
-    assert (
-        chain.verify_chain([v1, v2], lambda _kid: wrong_key).chain_valid
-        is False
-    )
+    assert chain.verify_chain([v1, v2], lambda _kid: wrong_key).chain_valid is False
 
     t0 = datetime(2026, 12, 15, 12, 0, 0, tzinfo=timezone.utc)
     img_a = _make_png(tmp_path / "ta.png", color=(1, 1, 1))

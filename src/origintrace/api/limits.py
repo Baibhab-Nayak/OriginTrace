@@ -23,9 +23,7 @@ async def _send_json_error(
     code: str,
     message: str,
 ) -> None:
-    body = json.dumps({"error": {"code": code, "message": message}}).encode(
-        "utf-8"
-    )
+    body = json.dumps({"error": {"code": code, "message": message}}).encode("utf-8")
     headers = [
         (b"content-type", b"application/json"),
         (b"content-length", str(len(body)).encode("ascii")),

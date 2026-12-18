@@ -65,9 +65,7 @@ class _SecurityHeadersMiddleware:
 
         async def _wrapped_send(message: dict[str, Any]) -> None:
             if message.get("type") == "http.response.start":
-                headers: list[tuple[bytes, bytes]] = list(
-                    message.get("headers", [])
-                )
+                headers: list[tuple[bytes, bytes]] = list(message.get("headers", []))
                 present = {name.lower() for name, _val in headers}
 
                 def _add(name: bytes, value: bytes) -> None:
@@ -133,16 +131,11 @@ def create_production_app(
     api_app = create_app(database_url)
     settings = api_app.state.settings
 
-    resolved_dir = (
-        frontend_dir if frontend_dir is not None else settings.frontend_dir
-    )
+    resolved_dir = frontend_dir if frontend_dir is not None else settings.frontend_dir
     frontend_root: Path | None = None
     if resolved_dir is not None:
         frontend_root = Path(resolved_dir).resolve()
-        if (
-            not frontend_root.is_dir()
-            or not (frontend_root / "index.html").is_file()
-        ):
+        if not frontend_root.is_dir() or not (frontend_root / "index.html").is_file():
             api_app.state.engine.dispose()
             raise RuntimeError("Frontend build not found.")
 
@@ -199,7 +192,9 @@ def create_production_app(
         headers = {"ETag": etag, "Cache-Control": cache_control}
 
         if_none_match = request.headers.get("if-none-match")
-        if if_none_match and (if_none_match.strip() == etag or if_none_match.strip() == "*"):
+        if if_none_match and (
+            if_none_match.strip() == etag or if_none_match.strip() == "*"
+        ):
             return Response(status_code=304, headers=headers)
 
         media_type = _content_type_for(target)
@@ -211,9 +206,7 @@ def create_production_app(
             )
         return FileResponse(target, media_type=media_type, headers=headers)
 
-    root.router.routes.append(
-        Route("/", _serve_frontend, methods=["GET", "HEAD"])
-    )
+    root.router.routes.append(Route("/", _serve_frontend, methods=["GET", "HEAD"]))
     root.router.routes.append(
         Route("/{path:path}", _serve_frontend, methods=["GET", "HEAD"])
     )

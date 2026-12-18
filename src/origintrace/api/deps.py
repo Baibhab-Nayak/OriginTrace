@@ -81,9 +81,7 @@ def get_current_user(
     }
 
 
-def get_signer(
-    request: Request, session: Session = Depends(get_session)
-) -> Signer:
+def get_signer(request: Request, session: Session = Depends(get_session)) -> Signer:
     """Lazily load and cache the server's Ed25519 Signer on app.state."""
     with _SIGNER_LOCK:
         cached: Signer | None = getattr(request.app.state, "signer", None)

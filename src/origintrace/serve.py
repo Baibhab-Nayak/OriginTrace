@@ -42,9 +42,7 @@ def prepare(env: Mapping[str, str] | None = None) -> dict[str, str]:
     migrate.upgrade_to_head(db_url)
 
     key_path = Path(keymanager.get_key_path())
-    auto_keygen = (
-        env_map.get("ORIGINTRACE_AUTO_KEYGEN", "").strip().lower() == "true"
-    )
+    auto_keygen = env_map.get("ORIGINTRACE_AUTO_KEYGEN", "").strip().lower() == "true"
 
     if not key_path.exists():
         if not auto_keygen:
@@ -100,8 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     allow_remote = (
-        os.environ.get("ORIGINTRACE_ALLOW_REMOTE", "").strip().lower()
-        == "true"
+        os.environ.get("ORIGINTRACE_ALLOW_REMOTE", "").strip().lower() == "true"
     )
     if args.host not in _LOOPBACK_HOSTS and not allow_remote:
         print(

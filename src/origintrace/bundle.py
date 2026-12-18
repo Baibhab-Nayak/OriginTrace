@@ -17,9 +17,7 @@ _FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 _FILE_MODE = (0o100644 & 0xFFFF) << 16
 
 
-def _build_verify_txt(
-    record_files: list[str], key_files: list[str]
-) -> bytes:
+def _build_verify_txt(record_files: list[str], key_files: list[str]) -> bytes:
     rec_args = " ".join(record_files)
     key_args_ind = " ".join(f"--key {kf}" for kf in key_files)
     key_args_cli = " ".join(f"--public-key {kf}" for kf in key_files)

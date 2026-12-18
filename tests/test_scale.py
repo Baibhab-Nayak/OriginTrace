@@ -113,9 +113,7 @@ def test_depth_100_and_101_rejected(tmp_path: Path, monkeypatch) -> None:
         p101 = tmp_path / "d100.png"
         Image.new("RGB", (8, 8), color=(255, 255, 255)).save(p101, format="PNG")
         with pytest.raises(versions.VersionError):
-            versions.register_version(
-                session, uid, prev_id, p101, "edit", "DepthUser"
-            )
+            versions.register_version(session, uid, prev_id, p101, "edit", "DepthUser")
     engine.dispose()
     assert (time.monotonic() - start) < 30.0
 
@@ -149,9 +147,7 @@ def test_big_file_upload_and_limit(tmp_path: Path, monkeypatch) -> None:
             )
         assert reg.status_code == 201
         with big_path.open("rb") as fh:
-            ver = client.post(
-                "/verify", files={"file": ("big.png", fh, "image/png")}
-            )
+            ver = client.post("/verify", files={"file": ("big.png", fh, "image/png")})
         assert ver.status_code == 200
         assert ver.json()["outcome"] == "exact_match"
 

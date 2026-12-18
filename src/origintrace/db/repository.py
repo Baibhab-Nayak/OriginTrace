@@ -25,9 +25,7 @@ _VALID_KEY_STATUSES = frozenset({"active", "retired"})
 _VALID_OUTCOMES = frozenset(
     {OUTCOME_EXACT_MATCH, OUTCOME_NO_MATCH, OUTCOME_INSUFFICIENT}
 )
-_ENVELOPE_KEYS = frozenset(
-    {"record", "record_hash", "signature", "public_key_id"}
-)
+_ENVELOPE_KEYS = frozenset({"record", "record_hash", "signature", "public_key_id"})
 
 
 class RepositoryError(Exception):
@@ -102,9 +100,7 @@ def create_user(session: Session, email: str, password_hash: str) -> int:
     if not isinstance(password_hash, str) or not password_hash:
         raise ValueError("password_hash must be a non-empty string")
 
-    existing = session.scalar(
-        select(User.id).where(User.email == normalized_email)
-    )
+    existing = session.scalar(select(User.id).where(User.email == normalized_email))
     if existing is not None:
         raise DuplicateUserError("A user with this email already exists")
 
@@ -153,9 +149,7 @@ def add_signing_key(
             "Signing key ID already exists with a different public key"
         )
 
-    session.add(
-        SigningKey(key_id=key_id, public_key_pem=public_key_pem, status=status)
-    )
+    session.add(SigningKey(key_id=key_id, public_key_pem=public_key_pem, status=status))
     session.flush()
 
 
@@ -182,17 +176,12 @@ def retire_signing_key(session: Session, key_id: str) -> bool:
     return True
 
 
-def save_envelope(
-    session: Session, user_id: int, envelope: dict[str, Any]
-) -> str:
+def save_envelope(session: Session, user_id: int, envelope: dict[str, Any]) -> str:
     """Validate and persist a signed provenance envelope; return record_id."""
     if session.get(User, user_id) is None:
         raise UserNotFoundError(f"User {user_id} does not exist")
 
-    if (
-        not isinstance(envelope, dict)
-        or frozenset(envelope.keys()) != _ENVELOPE_KEYS
-    ):
+    if not isinstance(envelope, dict) or frozenset(envelope.keys()) != _ENVELOPE_KEYS:
         raise InvalidEnvelopeError("Envelope must contain exact required keys")
 
     record = envelope["record"]
@@ -280,9 +269,7 @@ def find_envelopes_by_file_hash(
 ) -> list[dict[str, Any]]:
     """Return all envelopes matching file_sha256 across all users, oldest first."""
     normalized = _normalize_sha256(file_sha256)
-    stmt = select(ProvenanceRecord).where(
-        ProvenanceRecord.file_sha256 == normalized
-    )
+    stmt = select(ProvenanceRecord).where(ProvenanceRecord.file_sha256 == normalized)
     bind = session.get_bind()
     if bind is not None and bind.dialect.name == "sqlite":
         stmt = stmt.order_by(
@@ -294,9 +281,7 @@ def find_envelopes_by_file_hash(
     return [_row_to_envelope(row) for row in rows]
 
 
-def list_envelopes_for_user(
-    session: Session, user_id: int
-) -> list[dict[str, Any]]:
+def list_envelopes_for_user(session: Session, user_id: int) -> list[dict[str, Any]]:
     """Return all envelopes registered by user_id, newest first."""
     stmt = select(ProvenanceRecord).where(ProvenanceRecord.user_id == user_id)
     bind = session.get_bind()

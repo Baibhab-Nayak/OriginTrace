@@ -142,9 +142,7 @@ def main() -> int:
                 )
 
                 bomb_buf = io.BytesIO()
-                Image.new("1", (20000, 10000), color=0).save(
-                    bomb_buf, format="PNG"
-                )
+                Image.new("1", (20000, 10000), color=0).save(bomb_buf, format="PNG")
                 bomb_res = client.post(
                     "/records",
                     headers=hdr,

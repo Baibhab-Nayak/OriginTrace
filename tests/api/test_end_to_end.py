@@ -203,9 +203,7 @@ def test_full_end_to_end_api_cli_and_independent_verifier(
     engine = create_db_engine(db_url)
     factory = make_session_factory(engine)
     with session_scope(factory) as s:
-        keymanager.rotate_signing_key(
-            s, r3["key_id"], tmp_path / "rotated.pem"
-        )
+        keymanager.rotate_signing_key(s, r3["key_id"], tmp_path / "rotated.pem")
     engine.dispose()
 
     with TestClient(

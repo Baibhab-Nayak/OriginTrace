@@ -13,7 +13,9 @@ def test_ci_workflow_exists_and_runs_core_checks() -> None:
     assert "actions/checkout@" in text
     assert "actions/setup-python@" in text
     assert "actions/setup-node@" in text
-    assert "python scripts/check.py" in text
+    assert "ruff check ." in text
+    assert "black --check ." in text
+    assert "pytest --cov=origintrace" in text
     assert "python scripts/scan_secrets.py" in text
     assert "npm ci" in text
     assert "npm run check" in text

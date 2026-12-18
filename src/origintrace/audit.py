@@ -17,7 +17,9 @@ _HEX64 = frozenset("0123456789abcdef")
 
 _DETAILS: dict[str, str] = {
     "record_json_unreadable": "Stored record JSON is unreadable or not a JSON object.",
-    "envelope_structure": "Stored record does not match the required envelope structure.",
+    "envelope_structure": (
+        "Stored record does not match the required envelope structure."
+    ),
     "record_hash_mismatch": "Stored record hash does not match the canonical record.",
     "column_mismatch": "Database columns do not match the signed record fields.",
     "key_unknown": "Signing key referenced by this record is not in signing_keys.",
@@ -85,7 +87,9 @@ def _is_hex64(value: Any) -> bool:
 def _structure_ok(rec: dict[str, Any]) -> bool:
     if type(rec.get("schema_version")) is not int or rec["schema_version"] != 1:
         return False
-    if not (isinstance(rec.get("record_id"), str) and _is_hex64(rec.get("file_sha256"))):
+    if not (
+        isinstance(rec.get("record_id"), str) and _is_hex64(rec.get("file_sha256"))
+    ):
         return False
     if not (
         isinstance(rec.get("registered_by"), str)
@@ -99,9 +103,7 @@ def _structure_ok(rec: dict[str, Any]) -> bool:
     )
 
 
-def audit_database(
-    session: Session, *, max_records: int | None = None
-) -> AuditReport:
+def audit_database(session: Session, *, max_records: int | None = None) -> AuditReport:
     """Audit keys, stored records, signatures, and head chains without writing."""
     findings: list[AuditFinding] = []
     records_checked = 0
@@ -117,9 +119,7 @@ def audit_database(
         for krow in key_rows:
             known_key_ids.add(krow.key_id)
             try:
-                pub = signing.load_public_key_pem(
-                    krow.public_key_pem.encode("utf-8")
-                )
+                pub = signing.load_public_key_pem(krow.public_key_pem.encode("utf-8"))
                 if signing.key_id_for_public_key(pub) != krow.key_id:
                     bad_key_ids.add(krow.key_id)
                     findings.append(_finding("key_integrity", None))
@@ -140,9 +140,7 @@ def audit_database(
             rows = list(
                 session.scalars(
                     select(ProvenanceRecord)
-                    .order_by(
-                        ProvenanceRecord.created_at, ProvenanceRecord.record_id
-                    )
+                    .order_by(ProvenanceRecord.created_at, ProvenanceRecord.record_id)
                     .offset(offset)
                     .limit(batch_limit)
                 )
@@ -205,9 +203,7 @@ def audit_database(
                         findings.append(_finding("key_integrity", row.record_id))
 
                 if row.parent_record_id is not None:
-                    parent_row = session.get(
-                        ProvenanceRecord, row.parent_record_id
-                    )
+                    parent_row = session.get(ProvenanceRecord, row.parent_record_id)
                     if parent_row is None:
                         findings.append(_finding("parent_missing", row.record_id))
                     else:
@@ -233,9 +229,7 @@ def audit_database(
             session.scalars(
                 select(ProvenanceRecord.record_id)
                 .where(~ProvenanceRecord.record_id.in_(parent_subq))
-                .order_by(
-                    ProvenanceRecord.created_at, ProvenanceRecord.record_id
-                )
+                .order_by(ProvenanceRecord.created_at, ProvenanceRecord.record_id)
             )
         )
         if max_records is not None:

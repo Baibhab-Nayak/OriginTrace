@@ -20,9 +20,7 @@ MAX_CHAIN_DEPTH = 100
 KeyResolver = Callable[[str], Ed25519PublicKey | None]
 
 _HEX_CHARS = frozenset("0123456789abcdef")
-_ENVELOPE_KEYS = frozenset(
-    {"record", "record_hash", "signature", "public_key_id"}
-)
+_ENVELOPE_KEYS = frozenset({"record", "record_hash", "signature", "public_key_id"})
 _TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 _LIMITATION_MESSAGE = (
     "Version relationships are declared by whoever registered them. "
@@ -72,10 +70,7 @@ def _extract_record_id(envelope: Any) -> str | None:
 
 
 def _is_valid_structure(envelope: Any) -> bool:
-    if (
-        not isinstance(envelope, dict)
-        or frozenset(envelope.keys()) != _ENVELOPE_KEYS
-    ):
+    if not isinstance(envelope, dict) or frozenset(envelope.keys()) != _ENVELOPE_KEYS:
         return False
     record = envelope["record"]
     if not isinstance(record, dict):
@@ -171,8 +166,7 @@ def verify_chain(envelopes: Any, resolve_key: KeyResolver) -> ChainResult:
             if (
                 public_key is not None
                 and isinstance(public_key, Ed25519PublicKey)
-                and key_id_for_public_key(public_key)
-                == envelope["public_key_id"]
+                and key_id_for_public_key(public_key) == envelope["public_key_id"]
             ):
                 try:
                     canonical_bytes = canonical_json_bytes(record)
@@ -198,9 +192,7 @@ def verify_chain(envelopes: Any, resolve_key: KeyResolver) -> ChainResult:
                     record["relationship"] in RELATIONSHIPS
                     and record["relationship"] != "original"
                 )
-                id_ok = (
-                    record["parent_record_id"] == prev_record["record_id"]
-                )
+                id_ok = record["parent_record_id"] == prev_record["record_id"]
                 hash_ok = record["parent_record_hash"] == prev_computed_hash
                 unique_ok = record["record_id"] not in seen_record_ids
                 cur_ts = record["registered_at"]
@@ -210,9 +202,7 @@ def verify_chain(envelopes: Any, resolve_key: KeyResolver) -> ChainResult:
                     and bool(_TIMESTAMP_RE.match(prev_ts))
                     and cur_ts >= prev_ts
                 )
-                chain_link_valid = (
-                    rel_ok and id_ok and hash_ok and unique_ok and ts_ok
-                )
+                chain_link_valid = rel_ok and id_ok and hash_ok and unique_ok and ts_ok
 
             seen_record_ids.add(record["record_id"])
             prev_record = record
@@ -222,10 +212,7 @@ def verify_chain(envelopes: Any, resolve_key: KeyResolver) -> ChainResult:
             prev_computed_hash = None
 
         trusted = (
-            structure_ok
-            and record_hash_valid
-            and signature_valid
-            and chain_link_valid
+            structure_ok and record_hash_valid and signature_valid and chain_link_valid
         )
 
         if not trusted:
@@ -234,9 +221,7 @@ def verify_chain(envelopes: Any, resolve_key: KeyResolver) -> ChainResult:
             else:
                 reasons: list[str] = []
                 if not record_hash_valid:
-                    reasons.append(
-                        "the record hash does not match its contents"
-                    )
+                    reasons.append("the record hash does not match its contents")
                 if not signature_valid:
                     reasons.append(
                         "the signature is not valid or its signing key is unknown"
@@ -245,12 +230,8 @@ def verify_chain(envelopes: Any, resolve_key: KeyResolver) -> ChainResult:
                     if pos == 1:
                         reasons.append("is not a valid original record")
                     else:
-                        reasons.append(
-                            "the link to the previous version is broken"
-                        )
-                failure_messages.append(
-                    f"Version {pos}: {'; '.join(reasons)}."
-                )
+                        reasons.append("the link to the previous version is broken")
+                failure_messages.append(f"Version {pos}: {'; '.join(reasons)}.")
 
         links.append(
             {
@@ -265,9 +246,7 @@ def verify_chain(envelopes: Any, resolve_key: KeyResolver) -> ChainResult:
                 "registered_by": (
                     envelope["record"]["registered_by"] if trusted else None
                 ),
-                "file_sha256": (
-                    envelope["record"]["file_sha256"] if trusted else None
-                ),
+                "file_sha256": (envelope["record"]["file_sha256"] if trusted else None),
                 "record_hash_valid": record_hash_valid,
                 "signature_valid": signature_valid,
                 "chain_link_valid": chain_link_valid,

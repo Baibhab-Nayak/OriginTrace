@@ -15,7 +15,7 @@ def test_clean_repo_passes() -> None:
 def test_detects_private_key_header(tmp_path: Path) -> None:
     bad = tmp_path / "notes.txt"
     bad.write_text(
-        "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n",
+        "-----BEGIN PRIVATE KEY-----\n" + ("A" * 64) + "\n-----END PRIVATE KEY-----\n",
         encoding="utf-8",
     )
     findings = scan_secrets.scan(tmp_path, use_git=False)

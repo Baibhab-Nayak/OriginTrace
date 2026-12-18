@@ -24,9 +24,7 @@ def _fast_scrypt(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture()
-def temp_upload_dir(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Path:
+def temp_upload_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Redirect tempfile.tempdir to a dedicated folder for cleanup checks."""
     folder = tmp_path / "req_tmp"
     folder.mkdir(parents=True, exist_ok=True)
@@ -35,9 +33,7 @@ def temp_upload_dir(
 
 
 @pytest.fixture()
-def signing_key_path(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Path:
+def signing_key_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Write a temporary Ed25519 signing key and set SIGNING_KEY_PATH."""
     key_path = tmp_path / "keys" / "signing_key.pem"
     write_private_key_file(key_path, generate_private_key())
@@ -60,9 +56,7 @@ def db_file_path(tmp_path: Path) -> Path:
 
 
 @pytest.fixture()
-def app(
-    db_url: str, signing_key_path: Path, temp_upload_dir: Path
-) -> FastAPI:
+def app(db_url: str, signing_key_path: Path, temp_upload_dir: Path) -> FastAPI:
     """Return a configured FastAPI application with rate limiting disabled."""
     _ = signing_key_path, temp_upload_dir
     return create_app(db_url, rate_limiter=RateLimiter(enabled=False))
@@ -100,9 +94,7 @@ def auth_headers_factory(
         email: str = "user@example.com",
         password: str = "Strong-Pass-123",
     ) -> dict[str, str]:
-        client.post(
-            "/auth/register", json={"email": email, "password": password}
-        )
+        client.post("/auth/register", json={"email": email, "password": password})
         login_res = client.post(
             "/auth/login", json={"email": email, "password": password}
         )

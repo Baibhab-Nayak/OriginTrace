@@ -31,9 +31,7 @@ def readiness_check(
         head_rev = ScriptDirectory.from_config(
             migrate.get_alembic_config()
         ).get_current_head()
-        current_rev = migrate.current_revision(
-            request.app.state.settings.database_url
-        )
+        current_rev = migrate.current_revision(request.app.state.settings.database_url)
         if current_rev is None or current_rev != head_rev:
             return JSONResponse(status_code=503, content={"status": "not_ready"})
         keymanager.load_signer(session)

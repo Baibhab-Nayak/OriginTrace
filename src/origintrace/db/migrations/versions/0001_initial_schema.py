@@ -58,9 +58,7 @@ def upgrade() -> None:
             name="uq_records_user_file_sha256",
         ),
     )
-    op.create_index(
-        "ix_records_file_sha256", "records", ["file_sha256"], unique=False
-    )
+    op.create_index("ix_records_file_sha256", "records", ["file_sha256"], unique=False)
     op.create_index(
         "ix_records_parent_record_id",
         "records",

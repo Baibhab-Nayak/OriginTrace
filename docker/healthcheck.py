@@ -1,7 +1,6 @@
 """Container healthcheck script probing /api/health."""
 
 import json
-import sys
 import urllib.error
 import urllib.request
 

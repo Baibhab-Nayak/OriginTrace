@@ -128,13 +128,10 @@ def test_fuzz_chain_and_metadata_and_cli(tmp_path: Path) -> None:
     e3 = records.create_signed_record(
         p3, key, "A", relationship="crop", parent_envelope=e2
     )
-    valid_chain = [e1, e2, e3]
 
     for _ in range(100):
         rand_list = [_rand_json_val(rng) for _ in range(rng.randint(0, 4))]
-        res = chain.verify_chain(
-            rand_list, lambda k: pub if k == kid else None
-        )
+        res = chain.verify_chain(rand_list, lambda k: pub if k == kid else None)
         assert isinstance(res.chain_valid, bool), f"seed={seed}"
 
     # Deletions, swaps, duplicates of valid chain never report valid

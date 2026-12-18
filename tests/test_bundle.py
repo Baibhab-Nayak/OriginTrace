@@ -53,15 +53,22 @@ def test_bundle_deterministic_offline_verify_and_api_ownership(
     engine = create_db_engine(db_url)
     factory = make_session_factory(engine)
     with session_scope(factory) as session:
-        uid = repository.create_user(session, "owner@example.com", "hash")
-        r1 = service.register_file(session, uid, img1, "Alice")
         s1 = keymanager.load_signer(session, key_path=k1)
+        uid = repository.create_user(session, "owner@example.com", "hash")
+        r1 = service.register_file(session, s1, uid, img1, "Alice")
         keymanager.rotate_signing_key(session, s1.key_id, k2)
 
     monkeypatch.setenv("SIGNING_KEY_PATH", str(k2))
     with session_scope(factory) as session:
+        s2 = keymanager.load_signer(session, key_path=k2)
         r2 = versions.register_version(
-            session, uid, r1["record_id"], img2, "edit", "Alice"
+            session,
+            s2,
+            uid,
+            r1["record_id"],
+            img2,
+            "Alice",
+            relationship="edit",
         )
         b1 = bundle.build_chain_bundle(session, r2["record_id"])
         b2 = bundle.build_chain_bundle(session, r2["record_id"])

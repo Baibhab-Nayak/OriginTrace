@@ -47,18 +47,12 @@ def main() -> int:
         factory = make_session_factory(engine)
 
         with session_scope(factory) as s:
-            user_id = repository.create_user(
-                s, "demo@example.com", "placeholder-hash"
-            )
+            user_id = repository.create_user(s, "demo@example.com", "placeholder-hash")
             signer1 = load_signer(s, key1_path)
             kid1 = signer1.key_id
-            env1 = create_signed_record(
-                image_path, signer1.private_key, "demo-user"
-            )
+            env1 = create_signed_record(image_path, signer1.private_key, "demo-user")
             repository.save_envelope(s, user_id, env1)
-            res1, st1 = verify_stored_envelope(
-                s, env1, sha256_file(image_path)
-            )
+            res1, st1 = verify_stored_envelope(s, env1, sha256_file(image_path))
             print(f"Signed with key {kid1} -> {res1.outcome} (key {st1})")
 
             kid2 = rotate_signing_key(s, kid1, key2_path)
@@ -68,9 +62,7 @@ def main() -> int:
                 f"{old_row['status'] if old_row else 'missing'}"
             )
 
-            res_old, st_old = verify_stored_envelope(
-                s, env1, sha256_file(image_path)
-            )
+            res_old, st_old = verify_stored_envelope(s, env1, sha256_file(image_path))
             print(f"Old record after rotation -> {res_old.outcome} (key {st_old})")
 
             copied = tmp_root / f"copy_{image_path.name}"

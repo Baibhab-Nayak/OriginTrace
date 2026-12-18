@@ -96,8 +96,7 @@ def test_login_token_storage_failures_and_timing_safety(
     assert token.encode("utf-8") not in db_file_path.read_bytes()
     with sqlite3.connect(db_file_path) as conn:
         stored_hashes = [
-            r[0]
-            for r in conn.execute("SELECT token_hash FROM auth_tokens").fetchall()
+            r[0] for r in conn.execute("SELECT token_hash FROM auth_tokens").fetchall()
         ]
     assert security.hash_token(token) in stored_hashes
 
@@ -113,7 +112,9 @@ def test_login_token_storage_failures_and_timing_safety(
     assert res_unknown.status_code == 401
     assert res_wrong.json() == res_unknown.json()
 
-    assert client.post("/auth/login", json={"email": "bob@example.com"}).status_code == 422
+    assert (
+        client.post("/auth/login", json={"email": "bob@example.com"}).status_code == 422
+    )
 
     verify_calls = 0
     dummy_calls = 0
@@ -235,9 +236,7 @@ def test_auth_me_logout_expiry_isolation_and_no_secret_logs(
         == 401
     )
 
-    client.post(
-        "/auth/login", json={"email": "u1@example.com", "password": pw1}
-    )
+    client.post("/auth/login", json={"email": "u1@example.com", "password": pw1})
     with sqlite3.connect(db_file_path) as conn:
         remaining = conn.execute(
             "SELECT token_hash FROM auth_tokens WHERE token_hash = ?",

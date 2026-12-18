@@ -146,9 +146,7 @@ def test_save_get_persistence_and_stored_row_tampering(tmp_path: Path) -> None:
         import json
 
         s.execute(
-            text(
-                "UPDATE records SET record_json = :rj WHERE record_id = :rid"
-            ),
+            text("UPDATE records SET record_json = :rj WHERE record_id = :rid"),
             {"rj": json.dumps(tampered_json), "rid": rec_id},
         )
 

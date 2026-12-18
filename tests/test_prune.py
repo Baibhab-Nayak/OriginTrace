@@ -7,10 +7,16 @@ import pytest
 from PIL import Image
 from sqlalchemy import func, select
 
-from origintrace import audit, cli, ops_cli, service
+from origintrace import audit, cli, keymanager, ops_cli, service
 from origintrace.core.signing import generate_private_key, write_private_key_file
 from origintrace.db import auth_repository, migrate, repository
-from origintrace.db.models import AuthToken, ProvenanceRecord, SigningKey, User, VerificationLog
+from origintrace.db.models import (
+    AuthToken,
+    ProvenanceRecord,
+    SigningKey,
+    User,
+    VerificationLog,
+)
 from origintrace.db.session import (
     create_db_engine,
     make_session_factory,
@@ -36,8 +42,9 @@ def test_prune_dry_run_apply_and_validation(
     engine = create_db_engine(db_url)
     factory = make_session_factory(engine)
     with session_scope(factory) as session:
+        signer = keymanager.load_signer(session)
         uid = repository.create_user(session, "p@example.com", "hash")
-        service.register_file(session, uid, img, "PruneUser")
+        service.register_file(session, signer, uid, img, "PruneUser")
         # 1 expired, 1 revoked, 1 active token
         auth_repository.create_token(
             session, uid, "a" * 64, auth_repository.utc_str(now - timedelta(hours=1))

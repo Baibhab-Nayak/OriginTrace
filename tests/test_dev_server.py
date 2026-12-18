@@ -71,9 +71,7 @@ def test_main_check_and_non_loopback_rejection(
     assert "BEGIN PRIVATE KEY" not in captured.out
 
     assert (
-        dev_server.main(
-            ["--host", "0.0.0.0", "--check", "--data-dir", str(data_dir)]
-        )
+        dev_server.main(["--host", "0.0.0.0", "--check", "--data-dir", str(data_dir)])
         == 3
     )
     assert (

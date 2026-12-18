@@ -244,9 +244,8 @@ def _cmd_restore_check(args: argparse.Namespace) -> int:
 
     actual_size = db_path.stat().st_size
     actual_sha = sha256_file(db_path)
-    files_ok = (
-        actual_size == manifest.get("size_bytes")
-        and actual_sha == manifest.get("sha256")
+    files_ok = actual_size == manifest.get("size_bytes") and actual_sha == manifest.get(
+        "sha256"
     )
 
     integrity_ok = False
@@ -293,7 +292,10 @@ def _doctor_checks() -> list[dict[str, str]]:
             {
                 "name": "python_version",
                 "status": "PASS",
-                "message": f"Python {sys.version_info.major}.{sys.version_info.minor} is supported.",
+                "message": (
+                    f"Python {sys.version_info.major}.{sys.version_info.minor} "
+                    "is supported."
+                ),
             }
         )
     else:
@@ -371,9 +373,7 @@ def _doctor_checks() -> list[dict[str, str]]:
         if db_ok and engine is not None:
             factory = make_session_factory(engine)
             with session_scope(factory) as session:
-                row = session.scalar(
-                    select(SigningKey).where(SigningKey.key_id == kid)
-                )
+                row = session.scalar(select(SigningKey).where(SigningKey.key_id == kid))
                 if row is not None and row.status == "retired":
                     retired = True
         if retired:
@@ -456,7 +456,8 @@ def _doctor_checks() -> list[dict[str, str]]:
             }
         )
 
-    if settings is not None and settings.env == "production":
+    is_prod = os.environ.get("ORIGINTRACE_ENV", "").strip().lower() == "production"
+    if settings is not None and is_prod:
         warns: list[str] = []
         if settings.enable_docs:
             warns.append("API docs enabled")
@@ -595,9 +596,7 @@ def prune(
 ) -> dict[str, int]:
     """Count or delete expired/revoked tokens and old verification logs."""
     if not tokens and log_days is None:
-        raise ValueError(
-            "Specify at least one of --tokens or --logs-older-than."
-        )
+        raise ValueError("Specify at least one of --tokens or --logs-older-than.")
     if log_days is not None and (
         isinstance(log_days, bool)
         or not isinstance(log_days, int)
@@ -634,9 +633,7 @@ def prune(
         else:
             log_count = int(
                 session.scalar(
-                    select(func.count())
-                    .select_from(VerificationLog)
-                    .where(log_cond)
+                    select(func.count()).select_from(VerificationLog).where(log_cond)
                 )
                 or 0
             )

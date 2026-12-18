@@ -19,7 +19,7 @@ def test_injection_text_is_inert_and_bad_emails_rejected(
     user_a_headers: dict[str, str],
     make_png,
 ) -> None:
-    """Verify injection strings are stored literally as inert JSON and DB stays intact."""
+    """Verify injection strings are stored as inert JSON and DB stays intact."""
     payloads = [
         "'; DROP TABLE users;--",
         "<script>alert(1)</script>",
@@ -41,18 +41,15 @@ def test_injection_text_is_inert_and_bad_emails_rejected(
         assert body["envelope"]["record"]["registered_by"] == text_val
         assert body["envelope"]["record"]["declared_note"] == text_val
 
-        got = client.get(
-            f"/records/{body['record_id']}", headers=user_a_headers
-        )
+        got = client.get(f"/records/{body['record_id']}", headers=user_a_headers)
         assert got.status_code == 200
         assert got.json()["record"]["registered_by"] == text_val
         assert got.json()["record"]["declared_note"] == text_val
 
     with sqlite3.connect(db_file_path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] >= 1
-        assert (
-            conn.execute("SELECT COUNT(*) FROM records").fetchone()[0]
-            == len(payloads)
+        assert conn.execute("SELECT COUNT(*) FROM records").fetchone()[0] == len(
+            payloads
         )
 
     for bad_email in (
@@ -202,7 +199,7 @@ def test_malformed_requests_oversized_auth_and_forged_xff(
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Verify malformed requests return 4xx, large headers/bodies fail, and XFF ignored."""
+    """Verify malformed requests return 4xx, large headers fail, and XFF is ignored."""
     _ = signing_key_path
     # JSON sent to multipart endpoint
     r1 = client.post("/records", headers=user_a_headers, json={"registered_by": "a"})

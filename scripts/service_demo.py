@@ -40,9 +40,7 @@ def main() -> int:
         engine1 = create_db_engine(db_url)
         factory1 = make_session_factory(engine1)
         with session_scope(factory1) as s:
-            user_id = repository.create_user(
-                s, "demo@example.com", "placeholder-hash"
-            )
+            user_id = repository.create_user(s, "demo@example.com", "placeholder-hash")
             signer = load_signer(s, key_path)
             reg = register_file(s, signer, user_id, image_path, "demo-user")
             record_id = reg["record_id"]
@@ -63,9 +61,7 @@ def main() -> int:
             print(f"Changed file (one byte) -> {res_changed['outcome']}")
 
             other_img = tmp_root / "unregistered.png"
-            Image.new("RGB", (16, 16), color=(12, 34, 56)).save(
-                other_img, format="PNG"
-            )
+            Image.new("RGB", (16, 16), color=(12, 34, 56)).save(other_img, format="PNG")
             res_other = verify_file(s, other_img)
             print(f"Different image, never registered -> {res_other['outcome']}")
 
@@ -81,10 +77,7 @@ def main() -> int:
             import json
 
             s.execute(
-                text(
-                    "UPDATE records SET record_json = :rj "
-                    "WHERE record_id = :rid"
-                ),
+                text("UPDATE records SET record_json = :rj " "WHERE record_id = :rid"),
                 {"rj": json.dumps(tampered_record), "rid": record_id},
             )
 

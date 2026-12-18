@@ -74,9 +74,7 @@ def evaluate(data: dict[str, Any], rules: GateRules | None = None) -> list[str]:
                 )
         elif norm.startswith("origintrace/core/"):
             if pct < cfg.core_min:
-                violations.append(
-                    f"{norm}: {pct:.1f}% is below {cfg.core_min:.1f}%"
-                )
+                violations.append(f"{norm}: {pct:.1f}% is below {cfg.core_min:.1f}%")
         elif norm.startswith("origintrace/"):
             covered = summary.get("covered_lines")
             if isinstance(covered, (int, float)):
@@ -87,9 +85,7 @@ def evaluate(data: dict[str, Any], rules: GateRules | None = None) -> list[str]:
 
     for req in cfg.critical_files:
         if req not in seen_critical:
-            violations.append(
-                f"{req}: 0.0% is below {cfg.critical_min:.1f}% (missing)"
-            )
+            violations.append(f"{req}: 0.0% is below {cfg.critical_min:.1f}% (missing)")
 
     if other_stmts > 0:
         other_pct = (other_covered / other_stmts) * 100.0
@@ -100,9 +96,7 @@ def evaluate(data: dict[str, Any], rules: GateRules | None = None) -> list[str]:
 
     total_pct = float(totals.get("percent_covered", 0.0))
     if total_pct < cfg.total_min:
-        violations.append(
-            f"total: {total_pct:.1f}% is below {cfg.total_min:.1f}%"
-        )
+        violations.append(f"total: {total_pct:.1f}% is below {cfg.total_min:.1f}%")
 
     return violations
 

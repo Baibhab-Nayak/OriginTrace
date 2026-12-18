@@ -10,7 +10,9 @@ def test_final_check_order_flags_and_failure_continuation(
 ) -> None:
     calls: list[tuple[list[str], bool]] = []
 
-    def _fake_run(cmd, cwd=None, capture_output=False, text=False, check=False, shell=False):
+    def _fake_run(
+        cmd, cwd=None, capture_output=False, text=False, check=False, shell=False
+    ):
         calls.append((list(cmd), bool(shell)))
 
         class _Res:
@@ -22,9 +24,7 @@ def test_final_check_order_flags_and_failure_continuation(
 
     monkeypatch.setattr(final_check.subprocess, "run", _fake_run)
 
-    rc = final_check.main(
-        ["--skip-frontend", "--audit", "--mutation"], root=tmp_path
-    )
+    rc = final_check.main(["--skip-frontend", "--audit", "--mutation"], root=tmp_path)
     assert rc == 1
     assert len(calls) == 6
     assert all(shell is False for _, shell in calls)

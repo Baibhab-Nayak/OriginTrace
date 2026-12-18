@@ -333,7 +333,9 @@ def test_chain_cli_valid_tampered_and_errors(tmp_path: Path, capsys) -> None:
     assert parsed["image_matches"] is None
 
     # Only one key supplied -> fails
-    assert cli.main(["chain", str(r1), str(r2), str(r3), "--public-key", str(pub1)]) == 2
+    assert (
+        cli.main(["chain", str(r1), str(r2), str(r3), "--public-key", str(pub1)]) == 2
+    )
     capsys.readouterr()
 
     # Wrong key -> fails
@@ -389,9 +391,7 @@ def test_chain_cli_valid_tampered_and_errors(tmp_path: Path, capsys) -> None:
     assert "1. Unverified record" in t_out
 
     # Attacker re-sign -> fails
-    attacker_key = load_private_key_pem(
-        (tmp_path / "wrong.pem").read_bytes()
-    )
+    attacker_key = load_private_key_pem((tmp_path / "wrong.pem").read_bytes())
     forged_r1 = create_signed_record(img1, attacker_key, "Attacker")
     r1_forged = tmp_path / "r1_forged.json"
     r1_forged.write_text(json.dumps(forged_r1), encoding="utf-8")

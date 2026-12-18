@@ -54,9 +54,7 @@ def _validate_parent_envelope(
         return None, None
 
     if parent_envelope is None:
-        raise ValueError(
-            f"relationship '{relationship}' requires a parent_envelope"
-        )
+        raise ValueError(f"relationship '{relationship}' requires a parent_envelope")
     if not isinstance(parent_envelope, dict):
         raise ValueError("parent_envelope must be a dict")
 
@@ -69,9 +67,7 @@ def _validate_parent_envelope(
 
     parent_id = parent_record.get("record_id")
     if not isinstance(parent_id, str) or not parent_id:
-        raise ValueError(
-            "parent_envelope.record.record_id must be a non-empty string"
-        )
+        raise ValueError("parent_envelope.record.record_id must be a non-empty string")
     return parent_id, parent_hash
 
 

@@ -31,9 +31,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("token_hash", name="uq_auth_tokens_token_hash"),
     )
-    op.create_index(
-        "ix_auth_tokens_user_id", "auth_tokens", ["user_id"], unique=False
-    )
+    op.create_index("ix_auth_tokens_user_id", "auth_tokens", ["user_id"], unique=False)
 
 
 def downgrade() -> None:

@@ -17,9 +17,9 @@ MIGRATIONS_DIR = ROOT / "src" / "origintrace" / "db" / "migrations"
 def test_migrations_covered_by_package_data_or_init() -> None:
     """Verify all migration files are included via package-data or __init__.py."""
     data = tomllib.loads(PYPROJECT_PATH.read_text(encoding="utf-8"))
-    pkg_data: dict[str, list[str]] = data.get("tool", {}).get(
-        "setuptools", {}
-    ).get("package-data", {})
+    pkg_data: dict[str, list[str]] = (
+        data.get("tool", {}).get("setuptools", {}).get("package-data", {})
+    )
 
     for file_path in MIGRATIONS_DIR.rglob("*"):
         if file_path.is_dir() or "__pycache__" in file_path.parts:

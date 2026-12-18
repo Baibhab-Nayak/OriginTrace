@@ -15,9 +15,7 @@ OUTCOME_EXACT_MATCH = "exact_match"
 OUTCOME_NO_MATCH = "no_match"
 OUTCOME_INSUFFICIENT = "insufficient_provenance"
 
-_ENVELOPE_KEYS = frozenset(
-    {"record", "record_hash", "signature", "public_key_id"}
-)
+_ENVELOPE_KEYS = frozenset({"record", "record_hash", "signature", "public_key_id"})
 _HEX_CHARS = frozenset("0123456789abcdef")
 
 

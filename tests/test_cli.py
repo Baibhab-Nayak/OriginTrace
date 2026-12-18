@@ -51,7 +51,6 @@ def test_keygen_with_password_and_mismatch(
 ) -> None:
     """Verify keygen --password encrypts key and rejects mismatching input."""
     priv_path = tmp_path / "enc.pem"
-    pub_path = tmp_path / "enc.pub.pem"
 
     answers = iter(["secret-pass", "secret-pass"])
     monkeypatch.setattr("getpass.getpass", lambda _prompt="": next(answers))
@@ -95,10 +94,7 @@ def test_register_creates_record_and_respects_force(
     }
     assert sha256_file(img) in out
 
-    assert (
-        main(["register", str(img), "--by", "alice", "--key", str(key_path)])
-        == 3
-    )
+    assert main(["register", str(img), "--by", "alice", "--key", str(key_path)]) == 3
     capsys.readouterr()
 
     assert (
@@ -149,8 +145,7 @@ def test_register_error_cases_no_traceback(
     fake_png = tmp_path / "photo.png"
     fake_png.write_text("not an image", encoding="utf-8")
     assert (
-        main(["register", str(fake_png), "--by", "alice", "--key", str(key_path)])
-        == 3
+        main(["register", str(fake_png), "--by", "alice", "--key", str(key_path)]) == 3
     )
     err3 = capsys.readouterr().err
     assert "Traceback" not in err3
@@ -176,10 +171,7 @@ def test_register_with_encrypted_key_and_env_var(
     capsys.readouterr()
 
     monkeypatch.setattr("getpass.getpass", lambda _prompt="": "wrong-pass")
-    assert (
-        main(["register", str(img), "--by", "alice", "--password", "--force"])
-        == 3
-    )
+    assert main(["register", str(img), "--by", "alice", "--password", "--force"]) == 3
 
 
 def test_verify_outcomes_and_json_flag(

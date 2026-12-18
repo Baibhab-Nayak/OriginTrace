@@ -42,9 +42,7 @@ class RateLimiter:
         self._lock = threading.Lock()
         self._store: OrderedDict[tuple[str, str], deque[float]] = OrderedDict()
 
-    def _prune(
-        self, events: deque[float], now: float, window: int
-    ) -> None:
+    def _prune(self, events: deque[float], now: float, window: int) -> None:
         cutoff = now - window
         while events and events[0] <= cutoff:
             events.popleft()
@@ -111,9 +109,7 @@ class RateLimiter:
 def client_ip(request: Request, trust_forwarded_for: bool) -> str:
     """Resolve client IP from socket or validated X-Forwarded-For header."""
     fallback = (
-        request.client.host
-        if request.client and request.client.host
-        else "unknown"
+        request.client.host if request.client and request.client.host else "unknown"
     )
     if trust_forwarded_for:
         xff = request.headers.get("X-Forwarded-For")

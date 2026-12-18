@@ -7,10 +7,7 @@ import pytest
 from origintrace import security
 
 SECURITY_PY_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "src"
-    / "origintrace"
-    / "security.py"
+    Path(__file__).resolve().parent.parent / "src" / "origintrace" / "security.py"
 )
 
 

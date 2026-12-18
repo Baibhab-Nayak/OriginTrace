@@ -98,9 +98,7 @@ def verify_file_hash(session: Session, file_sha256: str) -> dict[str, Any]:
     first_exact_record_id: str | None = None
 
     for envelope in envelopes:
-        result, key_status = verify_stored_envelope(
-            session, envelope, normalized_hash
-        )
+        result, key_status = verify_stored_envelope(session, envelope, normalized_hash)
         is_exact = result.outcome == OUTCOME_EXACT_MATCH
         if is_exact and first_exact_record_id is None:
             first_exact_record_id = result.record_id
@@ -141,9 +139,7 @@ def verify_file_hash(session: Session, file_sha256: str) -> dict[str, Any]:
         ]
     else:
         outcome = OUTCOME_INSUFFICIENT
-        messages = [
-            "Records with this fingerprint exist, but none could be trusted."
-        ]
+        messages = ["Records with this fingerprint exist, but none could be trusted."]
 
     repository.log_verification(
         session, normalized_hash, first_exact_record_id, outcome
@@ -156,8 +152,6 @@ def verify_file_hash(session: Session, file_sha256: str) -> dict[str, Any]:
     }
 
 
-def verify_file(
-    session: Session, file_path: str | os.PathLike[str]
-) -> dict[str, Any]:
+def verify_file(session: Session, file_path: str | os.PathLike[str]) -> dict[str, Any]:
     """Hash file_path and verify it against stored provenance records."""
     return verify_file_hash(session, sha256_file(file_path))

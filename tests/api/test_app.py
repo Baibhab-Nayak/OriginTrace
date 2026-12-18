@@ -86,9 +86,7 @@ def test_cors_and_settings_validation(
 ) -> None:
     """Verify CORS middleware behavior and get_settings validation/repr."""
     with TestClient(create_app(db_url)) as no_cors_client:
-        res = no_cors_client.get(
-            "/health", headers={"Origin": "http://localhost:5173"}
-        )
+        res = no_cors_client.get("/health", headers={"Origin": "http://localhost:5173"})
         assert "access-control-allow-origin" not in res.headers
 
     monkeypatch.setenv("ORIGINTRACE_CORS_ORIGINS", "http://localhost:5173")
@@ -101,8 +99,7 @@ def test_cors_and_settings_validation(
             },
         )
         assert (
-            ok_pre.headers.get("access-control-allow-origin")
-            == "http://localhost:5173"
+            ok_pre.headers.get("access-control-allow-origin") == "http://localhost:5173"
         )
 
         bad_pre = cors_client.options(
@@ -113,8 +110,7 @@ def test_cors_and_settings_validation(
             },
         )
         assert (
-            bad_pre.headers.get("access-control-allow-origin")
-            != "http://evil.example"
+            bad_pre.headers.get("access-control-allow-origin") != "http://evil.example"
         )
 
     for bad_origin in ("*", "ftp://x"):

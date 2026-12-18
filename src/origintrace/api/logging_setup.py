@@ -33,7 +33,9 @@ class _JsonFormatter(logging.Formatter):
 
 def configure_logging(level: str | None = None) -> None:
     """Idempotently install JSON-lines logging on the 'origintrace' logger."""
-    raw = level if level is not None else os.environ.get("ORIGINTRACE_LOG_LEVEL", "INFO")
+    raw = (
+        level if level is not None else os.environ.get("ORIGINTRACE_LOG_LEVEL", "INFO")
+    )
     chosen = raw.strip().upper()
     if chosen not in _VALID_LEVELS:
         raise ValueError(
@@ -58,9 +60,7 @@ class RequestLogMiddleware:
         self.app = app
         self._logger = logging.getLogger("origintrace.access")
 
-    async def __call__(
-        self, scope: Scope, receive: Receive, send: Send
-    ) -> None:
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return

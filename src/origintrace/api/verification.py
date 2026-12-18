@@ -29,9 +29,7 @@ def verify_hash_with_history(
             match["result"]["outcome"] == OUTCOME_EXACT_MATCH
             and match["record_id"] is not None
         ):
-            chain_result = versions.verify_record_chain(
-                session, match["record_id"]
-            )
+            chain_result = versions.verify_record_chain(session, match["record_id"])
             match["result"]["chain_valid"] = chain_result.chain_valid
             history_dict = chain_result.to_dict()
             if public_registrant == "hide":

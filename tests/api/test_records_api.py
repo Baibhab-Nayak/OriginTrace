@@ -11,9 +11,10 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from origintrace import keymanager
+from origintrace.api.main import create_app
+from origintrace.api.ratelimit import RateLimiter
 from origintrace.core.signing import (
     generate_private_key,
-    key_id_for_public_key,
     load_private_key_pem,
     write_private_key_file,
 )
@@ -23,8 +24,6 @@ from origintrace.db.session import (
     make_session_factory,
     session_scope,
 )
-from origintrace.api.main import create_app
-from origintrace.api.ratelimit import RateLimiter
 
 
 def test_records_endpoints_require_auth(client: TestClient) -> None:
@@ -71,9 +70,7 @@ def test_register_get_download_and_ignore_client_filename(
     assert "evil.exe" not in res.text
 
     pub_key = load_private_key_pem(signing_key_path.read_bytes()).public_key()
-    v_res = verify_hash_against_envelope(
-        body["file_sha256"], body["envelope"], pub_key
-    )
+    v_res = verify_hash_against_envelope(body["file_sha256"], body["envelope"], pub_key)
     assert v_res.outcome == OUTCOME_EXACT_MATCH
 
     rec_id = body["record_id"]
@@ -81,9 +78,7 @@ def test_register_get_download_and_ignore_client_filename(
     assert fetched.status_code == 200
     assert fetched.json() == body["envelope"]
 
-    dl = client.get(
-        f"/records/{rec_id}?download=true", headers=user_a_headers
-    )
+    dl = client.get(f"/records/{rec_id}?download=true", headers=user_a_headers)
     assert dl.status_code == 200
     assert (
         dl.headers["Content-Disposition"]
@@ -311,9 +306,7 @@ def test_duplicates_versions_ownership_tamper_and_pagination(
         f"/records/{id1}/history",
     ):
         res_other = client.get(url, headers=user_b_headers)
-        res_rand = client.get(
-            url.replace(id1, rand_id), headers=user_b_headers
-        )
+        res_rand = client.get(url.replace(id1, rand_id), headers=user_b_headers)
         res_non_uuid = client.get(
             url.replace(id1, "not-a-uuid"), headers=user_b_headers
         )
@@ -348,17 +341,13 @@ def test_duplicates_versions_ownership_tamper_and_pagination(
         assert "signature" not in it
         assert "metadata" not in it
 
-    page = client.get(
-        "/me/records?limit=1&offset=1", headers=user_a_headers
-    ).json()
+    page = client.get("/me/records?limit=1&offset=1", headers=user_a_headers).json()
     assert len(page["items"]) == 1
     assert page["items"][0]["record_id"] == id2
 
     for bad_q in ("limit=0", "limit=101", "offset=-1"):
         assert (
-            client.get(
-                f"/me/records?{bad_q}", headers=user_a_headers
-            ).status_code
+            client.get(f"/me/records?{bad_q}", headers=user_a_headers).status_code
             == 422
         )
 

@@ -15,9 +15,7 @@ _PRINT_ALLOWED = frozenset(
     }
 )
 _UNSAFE_SERIAL_MODULES = frozenset({"pickle", "marshal", "shelve"})
-_SUBPROCESS_FUNCS = frozenset(
-    {"run", "Popen", "call", "check_call", "check_output"}
-)
+_SUBPROCESS_FUNCS = frozenset({"run", "Popen", "call", "check_call", "check_output"})
 
 
 @dataclass(frozen=True)
@@ -108,7 +106,11 @@ def lint_source(rel_posix: str, source: str) -> list[LintFinding]:
                     _add(lineno, "dynamic-import")
                 elif func.id == "print" and not allow_print:
                     _add(lineno, "disallowed-print")
-                elif func.id == "text" and node.args and _is_dynamic_sql_arg(node.args[0]):
+                elif (
+                    func.id == "text"
+                    and node.args
+                    and _is_dynamic_sql_arg(node.args[0])
+                ):
                     _add(lineno, "sql-injection")
 
             elif isinstance(func, ast.Attribute):
@@ -140,7 +142,11 @@ def lint_source(rel_posix: str, source: str) -> list[LintFinding]:
                     elif owner.id == "tempfile" and attr == "mktemp":
                         _add(lineno, "unsafe-mktemp")
 
-                if attr == "execute" and node.args and _is_dynamic_sql_arg(node.args[0]):
+                if (
+                    attr == "execute"
+                    and node.args
+                    and _is_dynamic_sql_arg(node.args[0])
+                ):
                     _add(lineno, "sql-injection")
 
             for kw in node.keywords:

@@ -37,33 +37,37 @@ def _canonical_bytes(record: dict) -> bytes:
     ).encode("utf-8")
 
 
-def _is_hex64(value: object) -> bool:
+def _is_hex64(val: object) -> bool:
     return (
-        isinstance(value, str)
-        and len(value) == 64
-        and all(ch in "0123456789abcdef" for ch in value)
+        isinstance(val, str)
+        and len(val) == 64
+        and all(c in "0123456789abcdef" for c in val)
     )
 
 
-def _structure_ok(envelope: object) -> bool:
+def _structure_ok(env: object) -> bool:
     # Envelope must have exact 4 keys and required typed fields inside record.
-    expected = {"record", "record_hash", "signature", "public_key_id"}
-    if not isinstance(envelope, dict) or set(envelope.keys()) != expected:
+    if not isinstance(env, dict) or set(env.keys()) != {
+        "record",
+        "record_hash",
+        "signature",
+        "public_key_id",
+    }:
         return False
-    rec = envelope["record"]
+    rec = env["record"]
     if not isinstance(rec, dict) or not all(
-        isinstance(envelope[k], str)
-        for k in ("record_hash", "signature", "public_key_id")
+        isinstance(env[k], str) for k in ("record_hash", "signature", "public_key_id")
     ):
         return False
     if type(rec.get("schema_version")) is not int or rec["schema_version"] != 1:
         return False
-    if not (isinstance(rec.get("record_id"), str) and _is_hex64(rec.get("file_sha256"))):
-        return False
     if not (
-        isinstance(rec.get("registered_by"), str)
-        and isinstance(rec.get("registered_at"), str)
-        and isinstance(rec.get("relationship"), str)
+        isinstance(rec.get("record_id"), str) and _is_hex64(rec.get("file_sha256"))
+    ):
+        return False
+    if not all(
+        isinstance(rec.get(k), str)
+        for k in ("registered_by", "registered_at", "relationship")
     ):
         return False
     pid, phash = rec.get("parent_record_id"), rec.get("parent_record_hash")
@@ -80,8 +84,7 @@ def _load_keys(key_paths: list[str]) -> dict[str, Ed25519PublicKey]:
         if not isinstance(pub, Ed25519PublicKey):
             raise ValueError("Public key is not an Ed25519 key.")
         raw_pub = pub.public_bytes(
-            encoding=serialization.Encoding.Raw,
-            format=serialization.PublicFormat.Raw,
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw
         )
         keys[hashlib.sha256(raw_pub).hexdigest()[:16]] = pub
     return keys
@@ -110,21 +113,14 @@ def _verify_chain(
     # Reject empty chains or chains deeper than MAX_CHAIN_DEPTH.
     if not envelopes or len(envelopes) > MAX_CHAIN_DEPTH:
         return False, [], None
-
     results: list[tuple[bool, bool, bool]] = []
     seen_ids: set[str] = set()
     prev_ok, prev_id, prev_hash, prev_ts = False, None, None, None
-    all_ok = True
-    last_sha256: str | None = None
-
+    all_ok, last_sha256 = True, None
     for idx, env in enumerate(envelopes):
         ok_struct = _structure_ok(env)
         rec = env["record"] if ok_struct else {}
-        rh_ok = False
-        sig_ok = False
-        link_ok = False
-        recomputed: str | None = None
-
+        rh_ok, sig_ok, link_ok, recomputed = False, False, False, None
         if ok_struct:
             try:
                 canon = _canonical_bytes(rec)
@@ -139,9 +135,7 @@ def _verify_chain(
                         pub.verify(sig, canon)
                         sig_ok = True
             except Exception:
-                rh_ok = False
-                sig_ok = False
-
+                rh_ok, sig_ok = False, False
             ts = rec["registered_at"]
             ts_valid = bool(_TS_RE.fullmatch(ts))
             if idx == 0:
@@ -152,7 +146,7 @@ def _verify_chain(
                     and ts_valid
                 )
             elif prev_ok and prev_id is not None and prev_hash is not None:
-                # Derived records must point to the exact previous ID and recomputed hash.
+                # Derived records must name previous ID and recomputed hash.
                 link_ok = (
                     rec["relationship"] in RELATIONSHIPS
                     and rec["parent_record_id"] == prev_id
@@ -167,17 +161,20 @@ def _verify_chain(
                 True,
                 rec["record_id"],
                 recomputed,
-                ts if ts_valid else None,
+                (ts if ts_valid else None),
             )
             last_sha256 = rec["file_sha256"]
         else:
-            prev_ok, prev_id, prev_hash, prev_ts = False, None, None, None
-            last_sha256 = None
-
+            prev_ok, prev_id, prev_hash, prev_ts, last_sha256 = (
+                False,
+                None,
+                None,
+                None,
+                None,
+            )
         if not (ok_struct and rh_ok and sig_ok and link_ok):
             all_ok = False
         results.append((rh_ok, sig_ok, link_ok))
-
     return all_ok, results, last_sha256 if all_ok else None
 
 
@@ -193,7 +190,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("records", nargs="+", help="Record files ordered oldest first.")
     args = parser.parse_args(argv)
-
     try:
         keys = _load_keys(args.key)
         envelopes = _load_records(args.records)
@@ -201,14 +197,11 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 3
-
     valid, links, newest_hash = _verify_chain(envelopes, keys)
     print(f"CHAIN: {'valid' if valid else 'invalid'}")
     for pos, (rh_ok, sig_ok, link_ok) in enumerate(links, start=1):
         print(
-            f"link {pos}: record_hash {'ok' if rh_ok else 'FAILED'}, "
-            f"signature {'ok' if sig_ok else 'FAILED'}, "
-            f"link {'ok' if link_ok else 'FAILED'}"
+            f"link {pos}: record_hash {'ok' if rh_ok else 'FAILED'}, signature {'ok' if sig_ok else 'FAILED'}, link {'ok' if link_ok else 'FAILED'}"
         )
     if image_hash is not None:
         matched = valid and newest_hash == image_hash

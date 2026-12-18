@@ -33,7 +33,7 @@ CRITICAL_MODULES = (
 def test_walkthrough_and_review_guide_paths_links_and_claims() -> None:
     walkthrough = (ROOT / "docs" / "walkthrough.md").read_text(encoding="utf-8")
     guide = (ROOT / "docs" / "REVIEW_GUIDE.md").read_text(encoding="utf-8")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    (ROOT / "README.md").read_text(encoding="utf-8")
 
     for text in (walkthrough, guide):
         lower = text.lower()
@@ -42,11 +42,15 @@ def test_walkthrough_and_review_guide_paths_links_and_claims() -> None:
         for word in FORBIDDEN:
             assert word not in lower
 
-        for match in re.findall(r"`((?:src|scripts|docs|frontend|tests)/[^`\s]+)`", text):
+        for match in re.findall(
+            r"`((?:src|scripts|docs|frontend|tests)/[^`\s]+)`", text
+        ):
             assert (ROOT / match).exists(), f"Missing path referenced in docs: {match}"
 
     for mod in CRITICAL_MODULES:
-        assert mod in guide, f"Missing security-critical module {mod} in REVIEW_GUIDE.md"
+        assert (
+            mod in guide
+        ), f"Missing security-critical module {mod} in REVIEW_GUIDE.md"
 
     # Relative markdown links in README.md, walkthrough.md, and REVIEW_GUIDE.md
     for doc_path in (

@@ -33,8 +33,7 @@ def _run_asgi(
         m.get("body", b"") for m in sent if m["type"] == "http.response.body"
     )
     resp_headers = {
-        k.decode("latin-1").lower(): v.decode("latin-1")
-        for k, v in start["headers"]
+        k.decode("latin-1").lower(): v.decode("latin-1") for k, v in start["headers"]
     }
     return start["status"], resp_headers, json.loads(body.decode("utf-8"))
 
@@ -88,9 +87,7 @@ def test_bad_content_length_returns_400() -> None:
 
     mw = BodySizeLimitMiddleware(_inner, max_upload_bytes=100, max_other_bytes=50)
     for bad in (b"abc", b"-1"):
-        status, _hdrs, data = _run_asgi(
-            mw, [(b"content-length", bad)], []
-        )
+        status, _hdrs, data = _run_asgi(mw, [(b"content-length", bad)], [])
         assert status == 400
         assert data["error"]["code"] == "bad_request"
 
@@ -120,9 +117,7 @@ def test_exact_limits_chunked_overflow_and_empty_body() -> None:
     assert s0 == 200 and d0 == {"ok": True}
 
     # Exact non-multipart limit passes; +1 byte fails
-    s1, _, _ = _run_asgi(
-        mw, [(b"content-type", b"application/json")], [b"a" * 50]
-    )
+    s1, _, _ = _run_asgi(mw, [(b"content-type", b"application/json")], [b"a" * 50])
     assert s1 == 200
     s2, _, _ = _run_asgi(
         mw, [(b"content-type", b"application/json")], [b"a" * 30, b"a" * 21]

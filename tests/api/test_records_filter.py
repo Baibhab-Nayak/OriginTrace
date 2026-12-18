@@ -11,9 +11,7 @@ from origintrace.core.signing import generate_private_key, write_private_key_fil
 from origintrace.db import migrate
 
 
-def test_me_records_filtering_and_isolation(
-    tmp_path: Path, monkeypatch
-) -> None:
+def test_me_records_filtering_and_isolation(tmp_path: Path, monkeypatch) -> None:
     db_file = tmp_path / "filter.db"
     db_url = f"sqlite:///{db_file.as_posix()}"
     migrate.upgrade_to_head(db_url)

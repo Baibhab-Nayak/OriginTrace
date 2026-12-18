@@ -68,7 +68,10 @@ def _is_docstring_expr(parent: ast.AST | None, node: ast.AST) -> bool:
         return False
     if not isinstance(node.value.value, str):
         return False
-    if isinstance(parent, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+    if isinstance(
+        parent,
+        (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef),
+    ):
         body = getattr(parent, "body", [])
         return bool(body) and body[0] is node
     return False
@@ -92,7 +95,10 @@ def _collect_protected_ids(tree: ast.AST) -> set[int]:
             for tgt in node.targets:
                 if isinstance(tgt, ast.Name) and tgt.id == "__all__":
                     _mark_subtree(node.value)
-        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+        if isinstance(
+            node,
+            (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef),
+        ):
             body = getattr(node, "body", [])
             if body and _is_docstring_expr(node, body[0]):
                 _mark_subtree(body[0])
@@ -146,7 +152,9 @@ def generate_mutants_for_source(rel_path: str, source: str) -> list[Mutant]:
                     )
 
         elif isinstance(node, ast.BoolOp):
-            new_op: type[ast.boolop] = ast.Or if isinstance(node.op, ast.And) else ast.And
+            new_op: type[ast.boolop] = (
+                ast.Or if isinstance(node.op, ast.And) else ast.And
+            )
             old_name = type(node.op).__name__
             new_name = new_op.__name__
 
@@ -210,6 +218,7 @@ def generate_mutants_for_source(rel_path: str, source: str) -> list[Mutant]:
             candidates.append((lineno, idx, "NotRemove", "not", "", _apply_not))
 
         elif isinstance(node, ast.Raise):
+
             def _apply_raise(
                 cloned: ast.AST,
                 target_idx: int = idx,
@@ -223,7 +232,9 @@ def generate_mutants_for_source(rel_path: str, source: str) -> list[Mutant]:
                                     fval[i] = ast.Pass()
                                     return
 
-            candidates.append((lineno, idx, "RaiseToPass", "raise", "pass", _apply_raise))
+            candidates.append(
+                (lineno, idx, "RaiseToPass", "raise", "pass", _apply_raise)
+            )
 
         elif (
             isinstance(node, ast.Constant)
@@ -352,9 +363,7 @@ def run_mutation_smoke(
     planned = sample_mutants(mutants_by_file, max_mutants=max_mutants, seed=seed)
     if list_only:
         for m in planned:
-            print(
-                f"{m.rel_path}:{m.lineno} {m.operator} {m.old_repr} -> {m.new_repr}"
-            )
+            print(f"{m.rel_path}:{m.lineno} {m.operator} {m.old_repr} -> {m.new_repr}")
         return 0
 
     exec_fn = runner or subprocess.run
@@ -469,14 +478,18 @@ def run_mutation_smoke(
 
         rate = compute_kill_rate(killed, timeouts, survived)
         summary = [
-            f"Killed: {killed}, Timeouts: {timeouts}, Survived: {survived}, Errors: {errors}",
+            (
+                f"Killed: {killed}, Timeouts: {timeouts}, "
+                f"Survived: {survived}, Errors: {errors}"
+            ),
             f"Kill rate: {rate:.1%}",
         ]
         if survivor_lines:
             summary.append("Survivors:")
             summary.extend(survivor_lines)
             summary.append(
-                "Review each survivor: it is either a gap in the tests or an equivalent change that cannot matter."
+                "Review each survivor: it is either a gap in the tests "
+                "or an equivalent change that cannot matter."
             )
 
         for s in summary:

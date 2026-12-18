@@ -45,8 +45,7 @@ def create_app(
         if current_rev is None or current_rev != head_rev:
             engine.dispose()
             raise RuntimeError(
-                "Database is not up to date. "
-                "Run: python -m alembic upgrade head"
+                "Database is not up to date. " "Run: python -m alembic upgrade head"
             )
         try:
             yield

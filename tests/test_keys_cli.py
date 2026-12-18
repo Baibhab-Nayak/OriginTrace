@@ -18,9 +18,7 @@ from origintrace.db.session import (
 )
 
 
-def test_keys_rotate_and_list_and_errors(
-    tmp_path: Path, monkeypatch, capsys
-) -> None:
+def test_keys_rotate_and_list_and_errors(tmp_path: Path, monkeypatch, capsys) -> None:
     db_file = tmp_path / "keys_cli.db"
     db_url = f"sqlite:///{db_file.as_posix()}"
     migrate.upgrade_to_head(db_url)
@@ -36,8 +34,9 @@ def test_keys_rotate_and_list_and_errors(
     engine = create_db_engine(db_url)
     factory = make_session_factory(engine)
     with session_scope(factory) as session:
+        signer = keymanager.load_signer(session)
         uid = repository.create_user(session, "k@example.com", "hash")
-        reg = service.register_file(session, uid, img, "KeyUser")
+        reg = service.register_file(session, signer, uid, img, "KeyUser")
     engine.dispose()
 
     old_before = old_key.read_bytes()
@@ -76,10 +75,7 @@ def test_keys_rotate_and_list_and_errors(
     capsys.readouterr()
 
     # Second rotation of the same retired old key -> exit 3
-    assert (
-        cli.main(["keys", "rotate", "--new-key", str(tmp_path / "third.pem")])
-        == 3
-    )
+    assert cli.main(["keys", "rotate", "--new-key", str(tmp_path / "third.pem")]) == 3
     capsys.readouterr()
 
     # Unknown old key -> exit 3

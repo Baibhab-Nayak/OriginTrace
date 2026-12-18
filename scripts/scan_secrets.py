@@ -95,9 +95,7 @@ def list_files(root: Path, use_git: bool = True) -> list[Path]:
 
     collected: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(resolved_root):
-        dirnames[:] = sorted(
-            d for d in dirnames if d not in _SKIP_DIRS
-        )
+        dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_DIRS)
         cur_dir = Path(dirpath)
         for fname in sorted(filenames):
             candidate = cur_dir / fname

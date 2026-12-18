@@ -127,11 +127,7 @@ def test_auth_repository_lifecycle_and_constraints(tmp_path: Path) -> None:
     # FK & unique enforcement at model level
     with pytest.raises(IntegrityError):
         with session_scope(factory) as s:
-            s.add(
-                AuthToken(
-                    user_id=9999, token_hash=other_hash, expires_at=future_str
-                )
-            )
+            s.add(AuthToken(user_id=9999, token_hash=other_hash, expires_at=future_str))
 
     with pytest.raises(repository.UserNotFoundError):
         with session_scope(factory) as s:

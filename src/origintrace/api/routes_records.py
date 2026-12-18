@@ -49,9 +49,7 @@ def _temp_dir() -> Iterator[Path]:
 
 
 def _not_found() -> ApiError:
-    return ApiError(
-        status_code=404, code="not_found", message="Record not found."
-    )
+    return ApiError(status_code=404, code="not_found", message="Record not found.")
 
 
 def _is_valid_uuid(value: str) -> bool:
@@ -319,9 +317,7 @@ def download_record_bundle(
         content=zip_bytes,
         media_type="application/zip",
         headers={
-            "Content-Disposition": (
-                f'attachment; filename="{record_id}.chain.zip"'
-            )
+            "Content-Disposition": (f'attachment; filename="{record_id}.chain.zip"')
         },
     )
 

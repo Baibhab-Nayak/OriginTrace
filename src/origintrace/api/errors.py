@@ -51,9 +51,7 @@ def install_error_handlers(app: FastAPI) -> None:
     """Register uniform JSON error handlers on the FastAPI application."""
 
     @app.exception_handler(ApiError)
-    async def _handle_api_error(
-        _request: Request, exc: ApiError
-    ) -> JSONResponse:
+    async def _handle_api_error(_request: Request, exc: ApiError) -> JSONResponse:
         error_body: dict[str, Any] = {
             "code": exc.code,
             "message": exc.message,

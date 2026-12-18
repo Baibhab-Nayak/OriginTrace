@@ -6,9 +6,9 @@ from fastapi.testclient import TestClient
 
 from origintrace import keymanager
 from origintrace.api.main import create_app
-from origintrace.api.ratelimit import RateLimiter
+from origintrace.api.ratelimit import DEFAULT_RULES, RateLimiter
 from origintrace.core.signing import generate_private_key, write_private_key_file
-from origintrace.db import migrate
+from origintrace.db import migrate, repository
 from origintrace.db.session import (
     create_db_engine,
     make_session_factory,
@@ -69,7 +69,7 @@ def test_list_keys_public_empty_active_rotated_and_rate_limit(
     engine2 = create_db_engine(db_url)
     factory2 = make_session_factory(engine2)
     with session_scope(factory2) as session:
-        keymanager.retire_key(session, s1.key_id)
+        repository.retire_signing_key(session, s1.key_id)
         s2 = keymanager.load_signer(session, key_path=k2_path)
     engine2.dispose()
 
@@ -85,7 +85,7 @@ def test_list_keys_public_empty_active_rotated_and_rate_limit(
     # Strict rate limiter triggers 429
     strict = RateLimiter(
         enabled=True,
-        rules={"verify_ip": (1, 60)},
+        rules={**DEFAULT_RULES, "verify_ip": (1, 60)},
     )
     limited_app = create_app(db_url, rate_limiter=strict)
     with TestClient(limited_app) as client:

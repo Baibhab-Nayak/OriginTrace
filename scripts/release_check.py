@@ -17,9 +17,7 @@ _PLACEHOLDER_TOKENS = ("YOUR_GITHUB_USERNAME", "SECURITY_CONTACT_EMAIL")
 _MAX_SCAN_BYTES = 2 * 1024 * 1024
 
 
-def _run_step(
-    name: str, cmd: list[str], cwd: Path
-) -> tuple[str, list[str]]:
+def _run_step(name: str, cmd: list[str], cwd: Path) -> tuple[str, list[str]]:
     print(f"==> {name}", flush=True)
     proc = subprocess.run(
         cmd,
@@ -31,9 +29,7 @@ def _run_step(
     if proc.returncode == 0:
         return "PASS", []
 
-    combined = (proc.stdout or "") + (
-        "\n" + proc.stderr if proc.stderr else ""
-    )
+    combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
     tail = combined.splitlines()[-40:]
     for line in tail:
         print(line)

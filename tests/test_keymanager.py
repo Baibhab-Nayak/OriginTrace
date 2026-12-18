@@ -152,16 +152,12 @@ def test_load_signer_rejects_retired_and_tampered_active_key(
     priv = generate_private_key()
     write_private_key_file(key_path, priv)
     kid = key_id_for_public_key(priv.public_key())
-    other_pem = public_key_to_pem(generate_private_key().public_key()).decode(
-        "utf-8"
-    )
+    other_pem = public_key_to_pem(generate_private_key().public_key()).decode("utf-8")
 
     with session_scope(factory) as s:
         load_signer(s, key_path)
         s.execute(
-            text(
-                "UPDATE signing_keys SET public_key_pem = :pem WHERE key_id = :kid"
-            ),
+            text("UPDATE signing_keys SET public_key_pem = :pem WHERE key_id = :kid"),
             {"pem": other_pem, "kid": kid},
         )
 
@@ -231,16 +227,12 @@ def test_verify_stored_envelope_and_rotation(tmp_path: Path) -> None:
 
         unknown_env = copy.deepcopy(env1)
         unknown_env["public_key_id"] = "ffffffffffffffff"
-        res_unk, status_unk = verify_stored_envelope(
-            s, unknown_env, sha256_file(img1)
-        )
+        res_unk, status_unk = verify_stored_envelope(s, unknown_env, sha256_file(img1))
         assert res_unk.outcome == OUTCOME_INSUFFICIENT
         assert status_unk is None
 
         for bad in (None, [], "bad"):
-            res_bad, status_bad = verify_stored_envelope(
-                s, bad, sha256_file(img1)
-            )
+            res_bad, status_bad = verify_stored_envelope(s, bad, sha256_file(img1))
             assert res_bad.outcome == OUTCOME_INSUFFICIENT
             assert status_bad is None
 
@@ -266,9 +258,7 @@ def test_verify_stored_envelope_and_rotation(tmp_path: Path) -> None:
         bad_sig_old = copy.deepcopy(env1)
         sig = bad_sig_old["signature"]
         bad_sig_old["signature"] = ("A" if sig[0] != "A" else "B") + sig[1:]
-        res_bad_old, _ = verify_stored_envelope(
-            s, bad_sig_old, sha256_file(img1)
-        )
+        res_bad_old, _ = verify_stored_envelope(s, bad_sig_old, sha256_file(img1))
         assert res_bad_old.outcome == OUTCOME_INSUFFICIENT
 
         env2 = create_signed_record(img2, signer2.private_key, "alice")

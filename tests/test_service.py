@@ -118,9 +118,7 @@ def test_verify_no_match_and_stored_row_tampering(tmp_path: Path) -> None:
 
         res_unreg = verify_file(s, unregistered)
         assert res_unreg["outcome"] == OUTCOME_NO_MATCH
-        assert "may never have been registered" in " ".join(
-            res_unreg["messages"]
-        )
+        assert "may never have been registered" in " ".join(res_unreg["messages"])
 
         # Tamper stored record_json
         tampered_rec = dict(reg["envelope"]["record"])
@@ -250,8 +248,7 @@ def test_rotation_logging_gps_privacy_and_hash_validation(
         assert res1["outcome"] == OUTCOME_EXACT_MATCH
         assert res1["matches"][0]["key_status"] == "retired"
         assert any(
-            "retired key" in m.lower()
-            for m in res1["matches"][0]["result"]["messages"]
+            "retired key" in m.lower() for m in res1["matches"][0]["result"]["messages"]
         )
 
         res2 = verify_file_hash(s, sha256_file(img2).upper())

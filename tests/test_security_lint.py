@@ -16,8 +16,16 @@ def test_all_security_lint_rules_trigger_and_suppress() -> None:
         ("src/origintrace/x.py", "yaml.load(data)", "unsafe-yaml"),
         ("src/origintrace/x.py", "assert x == 1", "assert-in-src"),
         ("src/origintrace/x.py", "try:\n  a()\nexcept:\n  pass", "broad-except"),
-        ("src/origintrace/x.py", "try:\n  a()\nexcept Exception:\n  pass", "broad-except"),
-        ("src/origintrace/x.py", "requests.get(u, verify=False)", "tls-verify-disabled"),
+        (
+            "src/origintrace/x.py",
+            "try:\n  a()\nexcept Exception:\n  pass",
+            "broad-except",
+        ),
+        (
+            "src/origintrace/x.py",
+            "requests.get(u, verify=False)",
+            "tls-verify-disabled",
+        ),
         ("src/origintrace/x.py", "tempfile.mktemp()", "unsafe-mktemp"),
         ("src/origintrace/x.py", "HOST = '0.0.0.0'", "bind-all-interfaces"),
         ("src/origintrace/x.py", "print('hi')", "disallowed-print"),
@@ -30,9 +38,7 @@ def test_all_security_lint_rules_trigger_and_suppress() -> None:
 
         # Suppression marker works
         lines = code.splitlines()
-        suppressed = "\n".join(
-            f"{ln}  # lint: allow {expected_rule}" for ln in lines
-        )
+        suppressed = "\n".join(f"{ln}  # lint: allow {expected_rule}" for ln in lines)
         assert security_lint.lint_source(path, suppressed) == []
 
 

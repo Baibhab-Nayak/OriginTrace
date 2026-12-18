@@ -23,12 +23,8 @@ def _make_frontend_dir(tmp_path: Path) -> Path:
         "<!doctype html><html><body>OriginTrace SPA</body></html>",
         encoding="utf-8",
     )
-    (assets / "app.abc123.js").write_text(
-        "console.info('app');", encoding="utf-8"
-    )
-    (assets / "app.abc123.css").write_text(
-        "body { margin: 0; }", encoding="utf-8"
-    )
+    (assets / "app.abc123.js").write_text("console.info('app');", encoding="utf-8")
+    (assets / "app.abc123.css").write_text("body { margin: 0; }", encoding="utf-8")
     (dist / "favicon.ico").write_bytes(b"\x00\x00\x01\x00")
     (dist / ".secret").write_text("do-not-serve", encoding="utf-8")
     return dist

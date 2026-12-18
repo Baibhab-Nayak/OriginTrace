@@ -15,9 +15,7 @@ _HEX_LOWER = frozenset("0123456789abcdef")
 def get_record_owner(session: Session, record_id: str) -> int | None:
     """Return the owner user_id for record_id, or None if not found."""
     return session.scalar(
-        select(ProvenanceRecord.user_id).where(
-            ProvenanceRecord.record_id == record_id
-        )
+        select(ProvenanceRecord.user_id).where(ProvenanceRecord.record_id == record_id)
     )
 
 
@@ -62,9 +60,7 @@ def _apply_record_filters(
 ) -> Any:
     stmt = stmt.where(ProvenanceRecord.user_id == user_id)
     if file_sha256_prefix is not None:
-        stmt = stmt.where(
-            ProvenanceRecord.file_sha256.startswith(file_sha256_prefix)
-        )
+        stmt = stmt.where(ProvenanceRecord.file_sha256.startswith(file_sha256_prefix))
     if relationship is not None:
         stmt = stmt.where(
             func.json_extract(ProvenanceRecord.record_json, "$.relationship")
@@ -107,12 +103,15 @@ def list_record_summaries(
         raise ValueError("offset must be a non-negative integer")
 
     prefix, rel = _validate_record_filters(file_sha256_prefix, relationship)
-    stmt = _apply_record_filters(
-        select(ProvenanceRecord), user_id, prefix, rel
-    ).order_by(
-        ProvenanceRecord.created_at.desc(),
-        ProvenanceRecord.record_id.desc(),
-    ).limit(limit).offset(offset)
+    stmt = (
+        _apply_record_filters(select(ProvenanceRecord), user_id, prefix, rel)
+        .order_by(
+            ProvenanceRecord.created_at.desc(),
+            ProvenanceRecord.record_id.desc(),
+        )
+        .limit(limit)
+        .offset(offset)
+    )
 
     rows = session.scalars(stmt).all()
 
@@ -134,9 +133,7 @@ def list_record_summaries(
     return summaries
 
 
-def list_signing_keys(
-    session: Session, limit: int = 100
-) -> list[dict[str, Any]]:
+def list_signing_keys(session: Session, limit: int = 100) -> list[dict[str, Any]]:
     """Return registered signing key summaries, newest first."""
     if isinstance(limit, bool) or not isinstance(limit, int) or not (1 <= limit <= 100):
         raise ValueError("limit must be an integer between 1 and 100")

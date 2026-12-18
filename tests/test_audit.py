@@ -42,13 +42,28 @@ def _setup_populated_db(tmp_path: Path, monkeypatch) -> tuple[Path, str, list[st
     img3 = _make_png(tmp_path / "3.png", (0, 0, 30))
 
     with session_scope(factory) as session:
+        signer = keymanager.load_signer(session)
         uid = repository.create_user(session, "alice@example.com", "hash")
-        r1 = service.register_file(session, uid, img1, "SECRET_REGISTRANT_MARKER")
+        r1 = service.register_file(
+            session, signer, uid, img1, "SECRET_REGISTRANT_MARKER"
+        )
         r2 = versions.register_version(
-            session, uid, r1["record_id"], img2, "edit", "SECRET_REGISTRANT_MARKER"
+            session,
+            signer,
+            uid,
+            r1["record_id"],
+            img2,
+            "SECRET_REGISTRANT_MARKER",
+            relationship="edit",
         )
         r3 = versions.register_version(
-            session, uid, r1["record_id"], img3, "crop", "SECRET_REGISTRANT_MARKER"
+            session,
+            signer,
+            uid,
+            r1["record_id"],
+            img3,
+            "SECRET_REGISTRANT_MARKER",
+            relationship="crop",
         )
     engine.dispose()
     return db_file, db_url, [r1["record_id"], r2["record_id"], r3["record_id"]]
@@ -101,7 +116,7 @@ def test_audit_empty_and_clean_db_and_read_only(tmp_path: Path, monkeypatch) -> 
         kid = session.execute(
             __import__("sqlalchemy").text("SELECT key_id FROM signing_keys LIMIT 1")
         ).scalar_one()
-        keymanager.retire_key(session, kid)
+        repository.retire_signing_key(session, kid)
     with session_scope(fac2) as session:
         rep_ret = audit.audit_database(session)
     eng2.dispose()
@@ -186,15 +201,9 @@ def test_audit_detects_each_tamper_and_never_leaks_record_text(
     assert "column_mismatch" in {
         f["code"] for f in _run_tamper(_bad_sha_col)["findings"]
     }
-    assert "signature_invalid" in {
-        f["code"] for f in _run_tamper(_bad_sig)["findings"]
-    }
-    assert "key_unknown" in {
-        f["code"] for f in _run_tamper(_unknown_key)["findings"]
-    }
-    assert "key_integrity" in {
-        f["code"] for f in _run_tamper(_bad_key_pem)["findings"]
-    }
+    assert "signature_invalid" in {f["code"] for f in _run_tamper(_bad_sig)["findings"]}
+    assert "key_unknown" in {f["code"] for f in _run_tamper(_unknown_key)["findings"]}
+    assert "key_integrity" in {f["code"] for f in _run_tamper(_bad_key_pem)["findings"]}
     assert "parent_missing" in {
         f["code"] for f in _run_tamper(_missing_parent)["findings"]
     }

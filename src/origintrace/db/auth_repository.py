@@ -16,11 +16,7 @@ _TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
 def utc_str(dt: datetime) -> str:
     """Format a timezone-aware datetime as YYYY-MM-DDTHH:MM:SSZ in UTC."""
-    if (
-        not isinstance(dt, datetime)
-        or dt.tzinfo is None
-        or dt.utcoffset() is None
-    ):
+    if not isinstance(dt, datetime) or dt.tzinfo is None or dt.utcoffset() is None:
         raise ValueError("dt must be a timezone-aware datetime")
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -92,9 +88,7 @@ def revoke_token(session: Session, token_hash: str, now: str) -> bool:
     _validate_token_hash(token_hash)
     _validate_timestamp(now)
 
-    row = session.scalar(
-        select(AuthToken).where(AuthToken.token_hash == token_hash)
-    )
+    row = session.scalar(select(AuthToken).where(AuthToken.token_hash == token_hash))
     if row is None or row.revoked_at is not None:
         return False
     row.revoked_at = now
@@ -102,9 +96,7 @@ def revoke_token(session: Session, token_hash: str, now: str) -> bool:
     return True
 
 
-def revoke_all_tokens_for_user(
-    session: Session, user_id: int, now: str
-) -> int:
+def revoke_all_tokens_for_user(session: Session, user_id: int, now: str) -> int:
     """Revoke all active tokens for user_id and return the count revoked."""
     _validate_timestamp(now)
     result = session.execute(

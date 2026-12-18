@@ -13,7 +13,13 @@ from origintrace.core.records import create_signed_record
 from origintrace.core.signing import generate_private_key, public_key_to_pem
 from origintrace.core.verify import OUTCOME_EXACT_MATCH, verify_hash_against_envelope
 from origintrace.db import migrate, repository
-from origintrace.db.models import Base, ProvenanceRecord, SigningKey, User, VerificationLog
+from origintrace.db.models import (
+    Base,
+    ProvenanceRecord,
+    SigningKey,
+    User,
+    VerificationLog,
+)
 from origintrace.db.session import (
     create_all_tables,
     create_db_engine,

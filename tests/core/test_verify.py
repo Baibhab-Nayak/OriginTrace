@@ -198,9 +198,7 @@ def test_verify_hash_against_envelope_and_validation(tmp_path: Path) -> None:
     envelope = create_signed_record(img, key, "alice")
     file_hash = envelope["record"]["file_sha256"]
 
-    res_lower = verify_hash_against_envelope(
-        file_hash, envelope, key.public_key()
-    )
+    res_lower = verify_hash_against_envelope(file_hash, envelope, key.public_key())
     res_upper = verify_hash_against_envelope(
         file_hash.upper(), envelope, key.public_key()
     )

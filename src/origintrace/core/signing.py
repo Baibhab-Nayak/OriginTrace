@@ -23,9 +23,7 @@ def generate_private_key() -> Ed25519PrivateKey:
     return Ed25519PrivateKey.generate()
 
 
-def private_key_to_pem(
-    key: Ed25519PrivateKey, password: bytes | None = None
-) -> bytes:
+def private_key_to_pem(key: Ed25519PrivateKey, password: bytes | None = None) -> bytes:
     """Serialize an Ed25519 private key to PKCS8 PEM format."""
     if password is not None:
         encryption: serialization.KeySerializationEncryption = (
@@ -92,9 +90,7 @@ def sign(private_key: Ed25519PrivateKey, message: bytes) -> str:
     return base64.b64encode(signature).decode("ascii")
 
 
-def verify(
-    public_key: Ed25519PublicKey, message: bytes, signature_b64: str
-) -> bool:
+def verify(public_key: Ed25519PublicKey, message: bytes, signature_b64: str) -> bool:
     """Verify a base64-encoded Ed25519 signature against message bytes."""
     if not isinstance(message, bytes):
         raise TypeError("message must be bytes")
@@ -104,9 +100,7 @@ def verify(
         return False
 
     try:
-        signature = base64.b64decode(
-            signature_b64.encode("ascii"), validate=True
-        )
+        signature = base64.b64decode(signature_b64.encode("ascii"), validate=True)
     except (ValueError, UnicodeEncodeError, binascii.Error):
         return False
 

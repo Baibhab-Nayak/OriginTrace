@@ -84,7 +84,9 @@ def _write_entry(zf: zipfile.ZipFile, arcname: str, data: bytes) -> None:
     zf.writestr(info, data)
 
 
-def build_bundle(root: Path, out_path: Path, use_git: bool = True) -> tuple[int, int, str]:
+def build_bundle(
+    root: Path, out_path: Path, use_git: bool = True
+) -> tuple[int, int, str]:
     """Create a deterministic zip bundle after running secret scan."""
     resolved_root = root.resolve()
     out_resolved = out_path.resolve()
@@ -168,9 +170,7 @@ def main(argv: list[str] | None = None) -> int:
         out_path = (Path.cwd() / out_path).resolve()
 
     try:
-        count, comp_size, sha = build_bundle(
-            root, out_path, use_git=not args.no_git
-        )
+        count, comp_size, sha = build_bundle(root, out_path, use_git=not args.no_git)
     except SystemExit as exc:
         return int(exc.code) if exc.code is not None else 2
 
@@ -178,7 +178,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"File count: {count}")
     print(f"Compressed size: {comp_size}")
     print(f"SHA-256: {sha}")
-    print("Send this file for review. It contains no keys, databases or environment files.")
+    print(
+        "Send this file for review. "
+        "It contains no keys, databases or environment files."
+    )
     return 0
 
 

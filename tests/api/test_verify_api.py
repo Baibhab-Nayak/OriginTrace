@@ -43,9 +43,7 @@ def test_public_verify_and_verify_hash_outcomes(
     fhash = reg["file_sha256"]
 
     # Public /verify with untouched file (no auth)
-    res = client.post(
-        "/verify", files={"file": ("check.png", img1, "image/png")}
-    )
+    res = client.post("/verify", files={"file": ("check.png", img1, "image/png")})
     assert res.status_code == 200
     body = res.json()
     assert set(body.keys()) == {
@@ -88,9 +86,7 @@ def test_public_verify_and_verify_hash_outcomes(
     )
 
     # /verify/hash exact_match & uppercase & validation
-    res_hash = client.post(
-        "/verify/hash", json={"file_sha256": fhash.upper()}
-    )
+    res_hash = client.post("/verify/hash", json={"file_sha256": fhash.upper()})
     assert res_hash.status_code == 200
     assert res_hash.json()["outcome"] == "exact_match"
     assert res_hash.json()["matches"] == body["matches"]
@@ -104,9 +100,7 @@ def test_public_verify_and_verify_hash_outcomes(
         {"file_sha256": fhash, "extra": 1},
         [fhash],
     ):
-        assert (
-            client.post("/verify/hash", json=bad_payload).status_code == 422
-        )
+        assert client.post("/verify/hash", json=bad_payload).status_code == 422
 
     # One verification_logs row per /verify and /verify/hash call (4 calls above)
     with sqlite3.connect(db_file_path) as conn:
@@ -125,7 +119,7 @@ def test_verify_tamper_rotation_hide_mode_and_persistence(
     monkeypatch: pytest.MonkeyPatch,
     make_png,
 ) -> None:
-    """Verify tampering, V1-tampered V3 history, rotation, hide mode, and persistence."""
+    """Verify tampering, V1-tampered V3 history, rotation, hide mode, persistence."""
     _ = signing_key_path
     app = create_app(db_url, rate_limiter=RateLimiter(enabled=False))
     img1 = make_png((1, 2, 3), (20, 20))
@@ -185,9 +179,7 @@ def test_verify_tamper_rotation_hide_mode_and_persistence(
     engine = create_db_engine(db_url)
     factory = make_session_factory(engine)
     with session_scope(factory) as s:
-        keymanager.rotate_signing_key(
-            s, r1["key_id"], tmp_path / "rotated.pem"
-        )
+        keymanager.rotate_signing_key(s, r1["key_id"], tmp_path / "rotated.pem")
     engine.dispose()
 
     with TestClient(
@@ -199,8 +191,7 @@ def test_verify_tamper_rotation_hide_mode_and_persistence(
         assert res_rot["outcome"] == "exact_match"
         assert res_rot["matches"][0]["key_status"] == "retired"
         assert any(
-            "retired" in m.lower()
-            for m in res_rot["matches"][0]["result"]["messages"]
+            "retired" in m.lower() for m in res_rot["matches"][0]["result"]["messages"]
         )
 
     # Tamper V1 -> V3 still exact_match, chain_valid False; V1 itself insufficient
@@ -249,9 +240,9 @@ def test_verify_record_keys_gps_and_openapi(
     kid = reg["key_id"]
 
     with sqlite3.connect(db_file_path) as conn:
-        logs_before = conn.execute(
-            "SELECT COUNT(*) FROM verification_logs"
-        ).fetchone()[0]
+        logs_before = conn.execute("SELECT COUNT(*) FROM verification_logs").fetchone()[
+            0
+        ]
 
     # /verify/record exact_match
     vr_ok = client.post(
@@ -316,9 +307,9 @@ def test_verify_record_keys_gps_and_openapi(
 
     # /verify/record writes ZERO verification_logs rows
     with sqlite3.connect(db_file_path) as conn:
-        logs_after = conn.execute(
-            "SELECT COUNT(*) FROM verification_logs"
-        ).fetchone()[0]
+        logs_after = conn.execute("SELECT COUNT(*) FROM verification_logs").fetchone()[
+            0
+        ]
     assert logs_after == logs_before
 
     # GET /keys/{key_id}

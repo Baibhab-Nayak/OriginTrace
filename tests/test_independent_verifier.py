@@ -1,4 +1,4 @@
-"""Tests comparing the standalone independent verifier against origintrace.core.verify."""
+"""Tests comparing the standalone verifier against origintrace.core.verify."""
 
 import copy
 import json
@@ -90,9 +90,7 @@ def test_independent_verifier_matches_core_verify(tmp_path: Path) -> None:
 
     # 4. Wrong public key -> insufficient_provenance (exit 2)
     proc_wrong = _run_independent(img, rec_path, other_pub_path)
-    core_wrong = verify_file_against_envelope(
-        img, envelope, other_key.public_key()
-    )
+    core_wrong = verify_file_against_envelope(img, envelope, other_key.public_key())
     assert proc_wrong.returncode == 2
     assert proc_wrong.stdout.splitlines()[0] == f"RESULT: {core_wrong.outcome}"
 

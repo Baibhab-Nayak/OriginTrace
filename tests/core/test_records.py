@@ -186,12 +186,8 @@ def test_sign_record_and_determinism(tmp_path: Path) -> None:
     key = generate_private_key()
     fixed_now = datetime(2026, 12, 14, 12, 0, 0, tzinfo=timezone.utc)
 
-    env1 = create_signed_record(
-        img, key, "alice", record_id="fixed-id", now=fixed_now
-    )
-    env2 = create_signed_record(
-        img, key, "alice", record_id="fixed-id", now=fixed_now
-    )
+    env1 = create_signed_record(img, key, "alice", record_id="fixed-id", now=fixed_now)
+    env2 = create_signed_record(img, key, "alice", record_id="fixed-id", now=fixed_now)
 
     assert set(env1.keys()) == EXPECTED_ENVELOPE_KEYS
     assert env1 == env2

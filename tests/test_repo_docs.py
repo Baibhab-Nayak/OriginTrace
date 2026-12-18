@@ -10,9 +10,7 @@ def test_readme_contains_required_sections_and_limitations() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "# OriginTrace" in readme
     assert "What it is not" in readme
-    assert (
-        "OriginTrace does not detect fake or AI-generated images." in readme
-    )
+    assert "OriginTrace does not detect fake or AI-generated images." in readme
     assert "Quick start" in readme
     assert "docs/deployment.md" in readme
     assert "Baibhab-Nayak" in readme

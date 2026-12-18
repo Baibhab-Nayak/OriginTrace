@@ -26,7 +26,7 @@ def _make_png(path: Path) -> Path:
 
 
 def test_create_all_tables_creates_exactly_four_tables(tmp_path: Path) -> None:
-    """Verify create_all_tables creates users, signing_keys, records, verification_logs."""
+    """Verify create_all_tables creates the expected core tables."""
     db_file = tmp_path / "models.db"
     engine = create_db_engine(f"sqlite:///{db_file}")
     create_all_tables(engine)

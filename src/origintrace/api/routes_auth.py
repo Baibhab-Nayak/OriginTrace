@@ -153,9 +153,7 @@ def logout_all_sessions(
 ) -> Response:
     """Revoke every active bearer token for the authenticated user."""
     now_str = auth_repository.utc_str(datetime.now(timezone.utc))
-    auth_repository.revoke_all_tokens_for_user(
-        session, current_user["user_id"], now_str
-    )
+    auth_repository.revoke_all_tokens_for_user(session, current_user["id"], now_str)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -213,12 +211,10 @@ def change_password(
 
     limiter.reset("login_email_failures", email_key)
     new_hash = security.hash_password(payload.new_password)
-    account_repository.update_password_hash(
-        session, current_user["user_id"], new_hash
-    )
+    account_repository.update_password_hash(session, current_user["id"], new_hash)
     now_str = auth_repository.utc_str(datetime.now(timezone.utc))
     account_repository.revoke_all_tokens_except(
-        session, current_user["user_id"], current_user["token_hash"], now_str
+        session, current_user["id"], current_user["token_hash"], now_str
     )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

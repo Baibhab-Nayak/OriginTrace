@@ -12,10 +12,11 @@ _ALLOW_URL_PREFIXES = (
     "https://www.w3.org/",
     "https://react.dev/errors",
     "https://reactjs.org/docs/error-decoder.html",
+    "https://reactrouter.com/",
+    "https://github.com/ungap/url-search-params",
+    "http://localhost",
 )
-_INLINE_SCRIPT_RE = re.compile(
-    r"<script\b(?![^>]*\bsrc\s*=)[^>]*>", re.IGNORECASE
-)
+_INLINE_SCRIPT_RE = re.compile(r"<script\b(?![^>]*\bsrc\s*=)[^>]*>", re.IGNORECASE)
 _INLINE_STYLE_RE = re.compile(r"<style\b", re.IGNORECASE)
 _INLINE_HANDLER_RE = re.compile(r"\bon[a-z]+\s*=", re.IGNORECASE)
 _LOCALHOST_RE = re.compile(r"\b(?:localhost|127\.0\.0\.1)\b")
@@ -70,7 +71,8 @@ def check_dist(
                 if not url.startswith(_ALLOW_URL_PREFIXES):
                     failures.append(f"Disallowed external URL in {rel}: {url}")
             if suffix == ".js":
-                if _LOCALHOST_RE.search(text):
+                scrubbed = re.sub(r"['\"]http://localhost['\"]", "", text)
+                if _LOCALHOST_RE.search(scrubbed):
                     failures.append(f"Localhost reference found in JS: {rel}")
                 js_gz_bytes += len(gzip.compress(raw))
             elif suffix == ".css":

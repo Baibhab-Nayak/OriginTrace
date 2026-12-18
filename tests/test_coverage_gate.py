@@ -59,9 +59,7 @@ def test_evaluate_rules_and_normalization(monkeypatch) -> None:
 
     # Backslash Windows paths normalize cleanly
     win_data = _sample_data()
-    win_files = {
-        k.replace("/", "\\"): v for k, v in win_data["files"].items()
-    }
+    win_files = {k.replace("/", "\\"): v for k, v in win_data["files"].items()}
     win_data["files"] = win_files
     assert coverage_gate.evaluate(win_data) == []
 

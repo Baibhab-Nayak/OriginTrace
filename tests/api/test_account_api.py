@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from origintrace.api.main import create_app
-from origintrace.api.ratelimit import RateLimiter
+from origintrace.api.ratelimit import DEFAULT_RULES, RateLimiter
 from origintrace.db import migrate
 
 
@@ -142,7 +142,7 @@ def test_password_change_throttled_after_failures(tmp_path: Path) -> None:
 
     limiter = RateLimiter(
         enabled=True,
-        rules={"login_email_failures": (2, 60)},
+        rules={**DEFAULT_RULES, "login_email_failures": (2, 60)},
     )
     app = create_app(db_url, rate_limiter=limiter)
     with TestClient(app) as client:

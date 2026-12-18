@@ -53,9 +53,7 @@ class Settings:
 
 def get_settings(database_url: str | None = None) -> Settings:
     """Read API settings from environment variables at call time."""
-    resolved_db_url = (
-        database_url if database_url is not None else get_database_url()
-    )
+    resolved_db_url = database_url if database_url is not None else get_database_url()
 
     ttl_raw = os.environ.get("ORIGINTRACE_TOKEN_TTL_HOURS")
     if ttl_raw is None or ttl_raw == "":
@@ -68,9 +66,7 @@ def get_settings(database_url: str | None = None) -> Settings:
                 "ORIGINTRACE_TOKEN_TTL_HOURS must be an integer between 1 and 720."
             ) from exc
         if not (1 <= token_ttl_hours <= 720):
-            raise ValueError(
-                "ORIGINTRACE_TOKEN_TTL_HOURS must be between 1 and 720."
-            )
+            raise ValueError("ORIGINTRACE_TOKEN_TTL_HOURS must be between 1 and 720.")
 
     cors_raw = os.environ.get("ORIGINTRACE_CORS_ORIGINS") or ""
     origins: list[str] = []
@@ -107,16 +103,10 @@ def get_settings(database_url: str | None = None) -> Settings:
     else:
         public_registrant = pub_reg_raw.strip().lower()
         if public_registrant not in ("show", "hide"):
-            raise ValueError(
-                "ORIGINTRACE_PUBLIC_REGISTRANT must be 'show' or 'hide'."
-            )
+            raise ValueError("ORIGINTRACE_PUBLIC_REGISTRANT must be 'show' or 'hide'.")
 
-    trust_forwarded_for = _parse_bool_env(
-        "ORIGINTRACE_TRUST_FORWARDED_FOR", False
-    )
-    rate_limit_enabled = _parse_bool_env(
-        "ORIGINTRACE_RATE_LIMIT_ENABLED", True
-    )
+    trust_forwarded_for = _parse_bool_env("ORIGINTRACE_TRUST_FORWARDED_FOR", False)
+    rate_limit_enabled = _parse_bool_env("ORIGINTRACE_RATE_LIMIT_ENABLED", True)
     enable_docs = _parse_bool_env(
         "ORIGINTRACE_ENABLE_DOCS", environment != "production"
     )

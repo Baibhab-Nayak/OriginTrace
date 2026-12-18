@@ -48,11 +48,7 @@ def get_chain(session: Session, record_id: str) -> list[dict[str, Any]]:
 
     while True:
         record = current.get("record")
-        parent_id = (
-            record.get("parent_record_id")
-            if isinstance(record, dict)
-            else None
-        )
+        parent_id = record.get("parent_record_id") if isinstance(record, dict) else None
         if parent_id is None:
             break
         if not isinstance(parent_id, str):
@@ -61,15 +57,12 @@ def get_chain(session: Session, record_id: str) -> list[dict[str, Any]]:
             raise ChainError("Cycle detected in provenance version history.")
         if len(reversed_chain) >= chain.MAX_CHAIN_DEPTH:
             raise ChainError(
-                f"Version history exceeds maximum depth of "
-                f"{chain.MAX_CHAIN_DEPTH}."
+                f"Version history exceeds maximum depth of " f"{chain.MAX_CHAIN_DEPTH}."
             )
 
         parent_env = repository.get_envelope(session, parent_id)
         if parent_env is None:
-            raise ChainError(
-                f"Missing parent record {parent_id} in version history."
-            )
+            raise ChainError(f"Missing parent record {parent_id} in version history.")
 
         seen.add(parent_id)
         reversed_chain.append(parent_env)
@@ -97,9 +90,7 @@ def verify_record_chain(session: Session, record_id: str) -> chain.ChainResult:
 
     def _resolve(key_id: str) -> Ed25519PublicKey | None:
         try:
-            public_key, status = keymanager.get_verification_key(
-                session, key_id
-            )
+            public_key, status = keymanager.get_verification_key(session, key_id)
         except (keymanager.UnknownKeyError, keymanager.KeyIntegrityError):
             return None
         key_statuses[key_id] = status
@@ -174,9 +165,7 @@ def register_version(
 
     def _resolve(key_id: str) -> Ed25519PublicKey | None:
         try:
-            public_key, _status = keymanager.get_verification_key(
-                session, key_id
-            )
+            public_key, _status = keymanager.get_verification_key(session, key_id)
             return public_key
         except (keymanager.UnknownKeyError, keymanager.KeyIntegrityError):
             return None
@@ -184,8 +173,7 @@ def register_version(
     new_chain_check = chain.verify_chain([*parent_chain, envelope], _resolve)
     if not new_chain_check.chain_valid:
         raise VersionError(
-            "The new version failed chain verification against its parent "
-            "history."
+            "The new version failed chain verification against its parent " "history."
         )
 
     record_id = repository.save_envelope(session, user_id, envelope)

@@ -155,7 +155,10 @@ def main() -> int:
                 for _ in range(3):
                     login_client.post(
                         "/auth/login",
-                        json={"email": "demo@example.com", "password": "Wrong-Pass-123"},
+                        json={
+                            "email": "demo@example.com",
+                            "password": "Wrong-Pass-123",
+                        },
                     )
                 locked = login_client.post(
                     "/auth/login",

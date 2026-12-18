@@ -59,8 +59,7 @@ def clean_label(
             status_code=422,
             code="validation_error",
             message=(
-                f"{field} must be between {min_length} and "
-                f"{max_length} characters."
+                f"{field} must be between {min_length} and " f"{max_length} characters."
             ),
         )
 

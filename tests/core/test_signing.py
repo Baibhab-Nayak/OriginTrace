@@ -76,8 +76,7 @@ def test_rfc8032_vector_1() -> None:
     """Verify Ed25519 implementation against RFC 8032 test vector 1."""
     private_key = Ed25519PrivateKey.from_private_bytes(
         bytes.fromhex(
-            "9d61b19deffd5a60ba844af492ec2cc4"
-            "4449c5697b326919703bac031cae7f60"
+            "9d61b19deffd5a60ba844af492ec2cc4" "4449c5697b326919703bac031cae7f60"
         )
     )
     raw_public = private_key.public_key().public_bytes(
@@ -85,8 +84,7 @@ def test_rfc8032_vector_1() -> None:
         format=serialization.PublicFormat.Raw,
     )
     assert raw_public.hex() == (
-        "d75a980182b10ab7d54bfed3c964073a"
-        "0ee172f3daa62325af021a68f707511a"
+        "d75a980182b10ab7d54bfed3c964073a" "0ee172f3daa62325af021a68f707511a"
     )
 
     sig_b64 = sign(private_key, b"")
@@ -213,6 +211,7 @@ def test_signing_canonical_record_survives_key_reordering() -> None:
     record_v2 = {"meta": {"height": 200, "width": 100}, "sha256": "abc123"}
 
     signature = sign(private_key, canonical_json_bytes(record_v1))
-    assert verify(
-        private_key.public_key(), canonical_json_bytes(record_v2), signature
-    ) is True
+    assert (
+        verify(private_key.public_key(), canonical_json_bytes(record_v2), signature)
+        is True
+    )

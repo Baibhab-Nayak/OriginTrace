@@ -81,9 +81,7 @@ def test_sha256_file_larger_than_and_exact_multiple_of_chunk_size(
     larger_file.write_bytes(non_multiple_data)
 
     assert sha256_file(exact_file, chunk_size=1024) == sha256_bytes(large_data)
-    assert sha256_file(larger_file, chunk_size=1024) == sha256_bytes(
-        non_multiple_data
-    )
+    assert sha256_file(larger_file, chunk_size=1024) == sha256_bytes(non_multiple_data)
 
 
 @pytest.mark.parametrize("chunk_size", [1, 7, 1024, DEFAULT_CHUNK_SIZE])

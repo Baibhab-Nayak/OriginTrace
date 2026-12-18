@@ -72,9 +72,7 @@ def main() -> int:
             token = login.json()["access_token"]
             is_hashed = token.encode("utf-8") not in db_file.read_bytes()
             hash_status = "stored as hash only" if is_hashed else "NOT hashed"
-            print(
-                f"Login -> {login.status_code} (token received, {hash_status})"
-            )
+            print(f"Login -> {login.status_code} (token received, {hash_status})")
 
             headers = {"Authorization": f"Bearer {token}"}
             me = client.get("/auth/me", headers=headers)

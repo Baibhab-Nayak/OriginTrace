@@ -47,10 +47,7 @@ def validate_password(password: Any, email: str | None = None) -> None:
         )
     if not password.strip():
         raise ValueError("Password must not be whitespace only.")
-    if (
-        isinstance(email, str)
-        and password.strip().lower() == email.strip().lower()
-    ):
+    if isinstance(email, str) and password.strip().lower() == email.strip().lower():
         raise ValueError("Password must not match your email address.")
 
 

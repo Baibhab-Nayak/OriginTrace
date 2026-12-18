@@ -19,7 +19,11 @@ from origintrace.core.signing import (
     public_key_to_pem,
     write_private_key_file,
 )
-from origintrace.core.verify import OUTCOME_EXACT_MATCH, OUTCOME_INSUFFICIENT, OUTCOME_NO_MATCH
+from origintrace.core.verify import (
+    OUTCOME_EXACT_MATCH,
+    OUTCOME_INSUFFICIENT,
+    OUTCOME_NO_MATCH,
+)
 from origintrace.db import migrate, repository
 from origintrace.db.models import ProvenanceRecord, VerificationLog
 from origintrace.db.session import (
@@ -280,9 +284,7 @@ def test_register_version_validation_and_rejections(tmp_path: Path) -> None:
                 relationship="edit",
             )
 
-    bad_signer = Signer(
-        private_key=generate_private_key(), key_id="0000000000000000"
-    )
+    bad_signer = Signer(private_key=generate_private_key(), key_id="0000000000000000")
     with pytest.raises(UnknownKeyError):
         with session_scope(factory) as s:
             register_version(

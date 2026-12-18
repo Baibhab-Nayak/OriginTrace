@@ -38,12 +38,32 @@ def test_health_ready_200_and_503_cases(tmp_path: Path, monkeypatch) -> None:
         assert r200.status_code == 200
         assert r200.json() == {"status": "ready"}
 
-    # Behind head -> 503 (using another app without lifespan fail, or downgrade after)
+    # Behind head -> 503
     command.downgrade(migrate.get_alembic_config(db_url), "0001")
-    with TestClient(app) as client:
-        r_old = client.get("/health/ready")
-        assert r_old.status_code == 503
-        assert r_old.json() == {"status": "not_ready"}
+    from fastapi import Request as _Req
+    from starlette.datastructures import Headers as _Headers
+
+    from origintrace.api.routes_health import readiness_check
+    from origintrace.db.session import (
+        create_db_engine,
+        make_session_factory,
+        session_scope,
+    )
+
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/health/ready",
+        "headers": _Headers().raw,
+        "app": app,
+    }
+    eng = create_db_engine(db_url)
+    fac = make_session_factory(eng)
+    with session_scope(fac) as session:
+        resp = readiness_check(_Req(scope), session=session)
+    eng.dispose()
+    assert resp.status_code == 503
+    assert json.loads(resp.body.decode("utf-8")) == {"status": "not_ready"}
 
 
 def test_doctor_checks_read_only_and_no_secrets(

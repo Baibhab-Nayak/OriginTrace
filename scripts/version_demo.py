@@ -174,8 +174,7 @@ def main() -> int:
             hist_v3 = verify_file_with_history(s, v3_path)
             cv = hist_v3["matches"][0]["result"]["chain_valid"]
             print(
-                f"V3 file after tampering -> {hist_v3['outcome']}, "
-                f"chain_valid {cv}"
+                f"V3 file after tampering -> {hist_v3['outcome']}, " f"chain_valid {cv}"
             )
 
         try:

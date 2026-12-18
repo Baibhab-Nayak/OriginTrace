@@ -91,9 +91,7 @@ def load_signer(
 ) -> Signer:
     """Load an Ed25519 signing key and ensure its public half is active in DB."""
     resolved_path = Path(key_path) if key_path is not None else Path(get_key_path())
-    resolved_password = (
-        password if password is not None else get_key_password()
-    )
+    resolved_password = password if password is not None else get_key_password()
 
     check_key_file_permissions(resolved_path)
     pem_bytes = resolved_path.read_bytes()
@@ -156,9 +154,7 @@ def verify_stored_envelope(
         )
 
     try:
-        public_key, status = get_verification_key(
-            session, envelope["public_key_id"]
-        )
+        public_key, status = get_verification_key(session, envelope["public_key_id"])
     except (UnknownKeyError, KeyIntegrityError, SigningError) as exc:
         return (
             VerificationResult(
@@ -179,9 +175,7 @@ def verify_stored_envelope(
             "This record was signed with a retired key. "
             "It was valid when issued; the key has since been rotated out."
         )
-        result = dataclasses.replace(
-            result, messages=[*result.messages, retired_msg]
-        )
+        result = dataclasses.replace(result, messages=[*result.messages, retired_msg])
     return result, status
 
 

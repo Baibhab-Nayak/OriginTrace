@@ -34,9 +34,7 @@ class _FakeRequest:
 def test_rate_limiter_window_retry_after_consume_hit_reset_and_bounds() -> None:
     """Verify sliding window, Retry-After, consume/hit/reset, and max_keys."""
     clock = _FakeClock(100.0)
-    limiter = RateLimiter(
-        rules={"a": (2, 10), "b": (1, 10)}, clock=clock, max_keys=3
-    )
+    limiter = RateLimiter(rules={"a": (2, 10), "b": (1, 10)}, clock=clock, max_keys=3)
 
     limiter.check("a", "k1")
     clock.now += 2.0
@@ -142,13 +140,32 @@ def test_api_rate_limits_and_login_throttling(
 
         # Register limit (2)
         pw = "Strong-Pass-123"
-        assert client.post("/auth/register", json={"email": "a@ex.com", "password": pw}).status_code == 201
-        assert client.post("/auth/register", json={"email": "b@ex.com", "password": pw}).status_code == 201
-        assert client.post("/auth/register", json={"email": "c@ex.com", "password": pw}).status_code == 429
+        assert (
+            client.post(
+                "/auth/register", json={"email": "a@ex.com", "password": pw}
+            ).status_code
+            == 201
+        )
+        assert (
+            client.post(
+                "/auth/register", json={"email": "b@ex.com", "password": pw}
+            ).status_code
+            == 201
+        )
+        assert (
+            client.post(
+                "/auth/register", json={"email": "c@ex.com", "password": pw}
+            ).status_code
+            == 429
+        )
 
         # Per-user records_user limit (1)
-        tok_a = client.post("/auth/login", json={"email": "a@ex.com", "password": pw}).json()["access_token"]
-        tok_b = client.post("/auth/login", json={"email": "b@ex.com", "password": pw}).json()["access_token"]
+        tok_a = client.post(
+            "/auth/login", json={"email": "a@ex.com", "password": pw}
+        ).json()["access_token"]
+        tok_b = client.post(
+            "/auth/login", json={"email": "b@ex.com", "password": pw}
+        ).json()["access_token"]
         png_bytes = make_png((1, 2, 3), (16, 16))
         assert (
             client.post(
@@ -187,9 +204,7 @@ def test_api_rate_limits_and_login_throttling(
                 ).status_code
                 == 401
             )
-        locked = client.post(
-            "/auth/login", json={"email": "a@ex.com", "password": pw}
-        )
+        locked = client.post("/auth/login", json={"email": "a@ex.com", "password": pw})
         assert locked.status_code == 429
 
         # Unknown email also throttles identically

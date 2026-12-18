@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from origintrace import cli, service
+from origintrace import cli, keymanager, service
 from origintrace.core.hashing import sha256_file
 from origintrace.core.signing import generate_private_key, write_private_key_file
 from origintrace.db import migrate, repository
@@ -33,8 +33,9 @@ def _setup_db(tmp_path: Path, monkeypatch) -> tuple[Path, str, Path]:
     engine = create_db_engine(db_url)
     factory = make_session_factory(engine)
     with session_scope(factory) as session:
+        signer = keymanager.load_signer(session)
         uid = repository.create_user(session, "ops@example.com", "hash")
-        service.register_file(session, uid, img, "OpsUser")
+        service.register_file(session, signer, uid, img, "OpsUser")
     engine.dispose()
     return db_file, db_url, key_path
 

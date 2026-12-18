@@ -129,9 +129,7 @@ def _cmd_register(args: argparse.Namespace) -> int:
 
     password_bytes: bytes | None = None
     if args.password:
-        password_bytes = getpass.getpass("Enter private key password: ").encode(
-            "utf-8"
-        )
+        password_bytes = getpass.getpass("Enter private key password: ").encode("utf-8")
 
     private_key = load_private_key_pem(
         private_path.read_bytes(), password=password_bytes
@@ -251,9 +249,7 @@ def _cmd_chain(args: argparse.Namespace) -> int:
         print(f"Result: {status_label}")
         print(f"Versions: {chain_result.length}")
         for link in chain_result.links:
-            rel_label = (
-                link["relationship"] if link["trusted"] else "Unverified record"
-            )
+            rel_label = link["relationship"] if link["trusted"] else "Unverified record"
             ts_label = link["registered_at"] if link["trusted"] else "-"
             sig_label = "ok" if link["signature_valid"] else "FAILED"
             link_label = "ok" if link["chain_link_valid"] else "FAILED"
@@ -286,9 +282,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    keygen_p = subparsers.add_parser(
-        "keygen", help="Generate a new Ed25519 key pair."
-    )
+    keygen_p = subparsers.add_parser("keygen", help="Generate a new Ed25519 key pair.")
     keygen_p.add_argument("--key", help="Output path for the private key PEM.")
     keygen_p.add_argument(
         "--password",

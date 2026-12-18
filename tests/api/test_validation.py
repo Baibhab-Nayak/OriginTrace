@@ -14,10 +14,7 @@ def test_clean_label_normalization_and_valid_unicode() -> None:
         == "Zoë 日本語 🙂"
     )
     family_zwj = "\U0001f468\u200d\U0001f469\u200d\U0001f467"
-    assert (
-        clean_label(family_zwj, field="registered_by", max_length=50)
-        == family_zwj
-    )
+    assert clean_label(family_zwj, field="registered_by", max_length=50) == family_zwj
 
 
 def test_clean_label_newlines_in_notes_only() -> None:

@@ -29,7 +29,9 @@ def _validate_value(value: Any, active_ids: set[int]) -> None:
         return
     if isinstance(value, float):
         if math.isnan(value) or math.isinf(value):
-            raise ValueError("NaN and infinity floats are not allowed in canonical JSON")
+            raise ValueError(
+                "NaN and infinity floats are not allowed in canonical JSON"
+            )
         return
     if isinstance(value, str):
         _validate_str(value)

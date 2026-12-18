@@ -8,9 +8,7 @@ from origintrace.db.models import AuthToken, User
 from origintrace.db.repository import UserNotFoundError
 
 
-def update_password_hash(
-    session: Session, user_id: int, new_hash: str
-) -> None:
+def update_password_hash(session: Session, user_id: int, new_hash: str) -> None:
     """Update password_hash for user_id without committing."""
     if not isinstance(new_hash, str) or not new_hash:
         raise ValueError("new_hash must be a non-empty string")

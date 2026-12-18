@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 from sqlalchemy import func, select, text
 
-from origintrace import service
+from origintrace import keymanager, service
 from origintrace.core.signing import generate_private_key, write_private_key_file
 from origintrace.db import migrate, repository
 from origintrace.db.models import ProvenanceRecord
@@ -18,9 +18,7 @@ from origintrace.db.session import (
 )
 
 
-def test_sqlite_pragmas_file_memory_and_env(
-    tmp_path: Path, monkeypatch
-) -> None:
+def test_sqlite_pragmas_file_memory_and_env(tmp_path: Path, monkeypatch) -> None:
     db_file = tmp_path / "pragmas.db"
     engine = create_db_engine(f"sqlite:///{db_file.as_posix()}")
     try:
@@ -86,7 +84,8 @@ def test_concurrent_file_registrations(tmp_path: Path, monkeypatch) -> None:
         try:
             barrier.wait(timeout=10)
             with session_scope(factory) as session:
-                service.register_file(session, user_id, img, f"User {idx}")
+                signer = keymanager.load_signer(session)
+                service.register_file(session, signer, user_id, img, f"User {idx}")
         except Exception as exc:
             errors.append(exc)
 

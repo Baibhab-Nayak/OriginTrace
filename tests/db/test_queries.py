@@ -43,7 +43,9 @@ def test_queries_owner_count_and_pagination(tmp_path: Path) -> None:
     img2 = _make_png(tmp_path / "2.png", (2, 2, 2))
     img3 = _make_png(tmp_path / "3.png", (3, 3, 3))
 
-    env1 = create_signed_record(img1, key, "alice", record_id="00000000-0000-4000-8000-000000000001")
+    env1 = create_signed_record(
+        img1, key, "alice", record_id="00000000-0000-4000-8000-000000000001"
+    )
     env2 = create_signed_record(
         img2,
         key,
@@ -52,7 +54,9 @@ def test_queries_owner_count_and_pagination(tmp_path: Path) -> None:
         parent_envelope=env1,
         record_id="00000000-0000-4000-8000-000000000002",
     )
-    env3 = create_signed_record(img3, key, "bob", record_id="00000000-0000-4000-8000-000000000003")
+    env3 = create_signed_record(
+        img3, key, "bob", record_id="00000000-0000-4000-8000-000000000003"
+    )
 
     with session_scope(factory) as s:
         u1 = repository.create_user(s, "u1@example.com", "pw")
