@@ -11,7 +11,8 @@ def _make_clean_dist(dist: Path) -> None:
     (dist / "assets").mkdir(parents=True, exist_ok=True)
     (dist / "index.html").write_text(
         '<!doctype html><html><head><link rel="icon" href="/favicon.svg"></head>'
-        '<body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>',
+        '<body><div id="root"></div>'
+        '<script type="module" src="/assets/app.js"></script></body></html>',
         encoding="utf-8",
     )
     (dist / "favicon.svg").write_text(
