@@ -74,6 +74,7 @@ def test_concurrent_file_registrations(tmp_path: Path, monkeypatch) -> None:
     factory = make_session_factory(engine)
     with session_scope(factory) as session:
         user_id = repository.create_user(session, "threads@example.com", "hash")
+        keymanager.load_signer(session)
 
     errors: list[Exception] = []
     barrier = threading.Barrier(8)

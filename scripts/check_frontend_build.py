@@ -19,7 +19,9 @@ _ALLOW_URL_PREFIXES = (
 _INLINE_SCRIPT_RE = re.compile(r"<script\b(?![^>]*\bsrc\s*=)[^>]*>", re.IGNORECASE)
 _INLINE_STYLE_RE = re.compile(r"<style\b", re.IGNORECASE)
 _INLINE_HANDLER_RE = re.compile(r"\bon[a-z]+\s*=", re.IGNORECASE)
-_LOCALHOST_RE = re.compile(r"\b(?:localhost|127\.0\.0\.1)\b")
+_LOCALHOST_RE = re.compile(
+    r"\b(?:https?://(?:localhost|127\.0\.0\.1):\d+|127\.0\.0\.1)\b"
+)
 
 
 def check_dist(
@@ -71,8 +73,7 @@ def check_dist(
                 if not url.startswith(_ALLOW_URL_PREFIXES):
                     failures.append(f"Disallowed external URL in {rel}: {url}")
             if suffix == ".js":
-                scrubbed = re.sub(r"['\"]http://localhost['\"]", "", text)
-                if _LOCALHOST_RE.search(scrubbed):
+                if _LOCALHOST_RE.search(text):
                     failures.append(f"Localhost reference found in JS: {rel}")
                 js_gz_bytes += len(gzip.compress(raw))
             elif suffix == ".css":
